@@ -2,7 +2,7 @@ PWD /home/nguyenngocuoc/Thesis/Graduate_Thesis
 INPUT /home/nguyenngocuoc/.TinyTeX/texmf.cnf
 INPUT /home/nguyenngocuoc/.TinyTeX/texmf-dist/web2c/texmf.cnf
 INPUT /home/nguyenngocuoc/.TinyTeX/texmf-var/web2c/pdftex/pdflatex.fmt
-INPUT /home/nguyenngocuoc/Thesis/Graduate_Thesis/main.tex
+INPUT main.tex
 OUTPUT build/main.log
 INPUT /home/nguyenngocuoc/.TinyTeX/texmf-dist/tex/latex/base/book.cls
 INPUT /home/nguyenngocuoc/.TinyTeX/texmf-dist/tex/latex/base/book.cls
@@ -813,6 +813,14 @@ INPUT ./chapter/04_Evaluation_Methodology_and_Results.tex
 INPUT ./chapter/04_Evaluation_Methodology_and_Results.tex
 INPUT ./chapter/04_Evaluation_Methodology_and_Results.tex
 INPUT chapter/04_Evaluation_Methodology_and_Results.tex
+INPUT ./figures/wfd_throughput_2412.png
+INPUT ./figures/wfd_throughput_2412.png
+INPUT ./figures/wfd_throughput_2412.png
+INPUT ./figures/wfd_throughput_2412.png
+INPUT ./figures/wfd_throughput_5200.png
+INPUT ./figures/wfd_throughput_5200.png
+INPUT ./figures/wfd_throughput_5200.png
+INPUT ./figures/wfd_throughput_5200.png
 INPUT /home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/tfm/vntex/urwvn/ucrr8v.tfm
 INPUT /home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/tfm/vntex/urwvn/ucrr8v.tfm
 INPUT ./figures/DDR1.png

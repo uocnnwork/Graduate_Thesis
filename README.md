@@ -11,7 +11,7 @@ Nội dung đã được thay trực tiếp bằng đề tài mạng đa robot t
 - `chapter/01_Introduction.tex`: vấn đề, mục tiêu, phạm vi.
 - `chapter/02_Foundations.tex`: WFD, SD, mạng phân tán và nghiên cứu liên quan.
 - `chapter/03_System_Model_and_DPGR_Reconfiguration.tex`: mô hình hệ thống và cơ chế tái cấu hình DPGR.
-- `chapter/04_Evaluation_Methodology_and_Results.tex`: hiệu chuẩn Pi, cấu hình và kết quả mô phỏng, thiết kế thực nghiệm năm TB4.
+- `chapter/04_Evaluation_Methodology_and_Results.tex`: khảo sát thông lượng/kết nối/SD trên phần cứng, cấu hình và kết quả mô phỏng, thiết kế thực nghiệm năm TB4.
 - `chapter/05_Conclusion.tex`: kết luận thiết kế và giới hạn.
 - `cover/phuluc.tex`: đối chiếu mã và hợp đồng dữ liệu.
 - `references.tex`: tài liệu tham khảo có URL/DOI.

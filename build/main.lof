@@ -1,26 +1,28 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \contentsline {figure}{\numberline {2.1}{\ignorespaces Ví dụ hai nhóm Wi-Fi Direct}}{5}{figure.caption.11}%
-\contentsline {figure}{\numberline {2.2}{\ignorespaces Nền tảng robot và máy tính nhúng sử dụng.}}{6}{figure.caption.12}%
-\contentsline {subfigure}{\numberline {(a)}{\ignorespaces {TurtleBot~4}}}{6}{figure.caption.12}%
-\contentsline {subfigure}{\numberline {(b)}{\ignorespaces {Raspberry~Pi~4 Model~B}}}{6}{figure.caption.12}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Nền tảng robot và máy tính nhúng sử dụng.}}{7}{figure.caption.12}%
+\contentsline {subfigure}{\numberline {(a)}{\ignorespaces {TurtleBot~4}}}{7}{figure.caption.12}%
+\contentsline {subfigure}{\numberline {(b)}{\ignorespaces {Raspberry~Pi~4 Model~B}}}{7}{figure.caption.12}%
 \addvspace {10\p@ }
 \contentsline {figure}{\numberline {3.1}{\ignorespaces Chu trình điều phối của DPGR.}}{16}{figure.caption.15}%
 \contentsline {figure}{\numberline {3.2}{\ignorespaces Minh họa hành vi \texttt {REASSIGN}.}}{20}{figure.caption.16}%
 \contentsline {figure}{\numberline {3.3}{\ignorespaces Minh họa hành vi \texttt {PROMOTE}.}}{21}{figure.caption.17}%
 \contentsline {figure}{\numberline {3.4}{\ignorespaces Minh họa hành vi \texttt {MERGE}.}}{22}{figure.caption.18}%
-\contentsline {figure}{\numberline {3.5}{\ignorespaces Topology khi chuyển Client $R$ từ GO $A$ sang GO $B$.}}{24}{figure.caption.20}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Topology khi chuyển Client $R$ từ GO $A$ sang GO $B$.}}{24}{figure.caption.19}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {4.1}{\ignorespaces Tỷ lệ nhu cầu được giao đầy đủ ở đích (DDR) theo quy mô mạng và kích thước miền.}}{33}{figure.caption.27}%
-\contentsline {figure}{\numberline {4.2}{\ignorespaces Tỷ lệ nhu cầu tới đích trong $60\text { s}$ từ lúc sinh (TDR).}}{35}{figure.caption.28}%
-\contentsline {figure}{\numberline {4.3}{\ignorespaces Trung bình theo seed của trung vị độ trễ giao dữ liệu (MDL) trên các nhu cầu đã hoàn tất trong từng lượt chạy.}}{36}{figure.caption.29}%
-\contentsline {figure}{\numberline {4.4}{\ignorespaces Trung bình theo seed của trung vị độ trễ giao dữ liệu (MDL) trên các nhu cầu ngoại cụm đã hoàn tất trong từng lượt chạy.}}{36}{figure.caption.30}%
-\contentsline {figure}{\numberline {4.5}{\ignorespaces Tổng thời gian mất kết nối chia bình quân theo số robot (ARDT) trong phiên $900\text { s}$.}}{38}{figure.caption.31}%
-\contentsline {figure}{\numberline {4.6}{\ignorespaces Đường quan sát ảnh và video của một cụm WFD qua Pi~5.}}{40}{figure.caption.32}%
-\contentsline {figure}{\numberline {4.7}{\ignorespaces Trạm quan sát Pi5 - máy chủ.}}{40}{figure.caption.33}%
-\contentsline {figure}{\numberline {4.8}{\ignorespaces Giao diện Trạm quan sát.}}{40}{figure.caption.34}%
-\contentsline {figure}{\numberline {4.9}{\ignorespaces Kiểm tra hoạt động Trạm quan sát.}}{41}{figure.caption.35}%
-\contentsline {figure}{\numberline {4.10}{\ignorespaces Bản đồ \texttt {map\_r1} của khu vực thực nghiệm và giới hạn di chuyển.}}{42}{figure.caption.36}%
-\contentsline {figure}{\numberline {4.11}{\ignorespaces Khu vực thực nghiệm.}}{42}{figure.caption.37}%
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Thông lượng TCP qua WFD ở 2412~MHz.}}{27}{figure.caption.21}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Thông lượng TCP qua WFD ở 5200~MHz.}}{28}{figure.caption.22}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Tỷ lệ nhu cầu được giao đầy đủ ở đích (DDR) theo quy mô mạng và kích thước miền.}}{35}{figure.caption.30}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Tỷ lệ nhu cầu tới đích trong $60\text { s}$ từ lúc sinh (TDR).}}{37}{figure.caption.31}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Trung bình theo seed của trung vị độ trễ giao dữ liệu (MDL) trên các nhu cầu đã hoàn tất trong từng lượt chạy.}}{38}{figure.caption.32}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces Trung bình theo seed của trung vị độ trễ giao dữ liệu (MDL) trên các nhu cầu ngoại cụm đã hoàn tất trong từng lượt chạy.}}{38}{figure.caption.33}%
+\contentsline {figure}{\numberline {4.7}{\ignorespaces Tổng thời gian mất kết nối chia bình quân theo số robot (ARDT) trong phiên $900\text { s}$.}}{39}{figure.caption.34}%
+\contentsline {figure}{\numberline {4.8}{\ignorespaces Đường quan sát ảnh và video của một cụm WFD qua Pi~5.}}{41}{figure.caption.35}%
+\contentsline {figure}{\numberline {4.9}{\ignorespaces Trạm quan sát Pi5 - máy chủ.}}{42}{figure.caption.36}%
+\contentsline {figure}{\numberline {4.10}{\ignorespaces Giao diện Trạm quan sát.}}{42}{figure.caption.37}%
+\contentsline {figure}{\numberline {4.11}{\ignorespaces Kiểm tra hoạt động Trạm quan sát.}}{43}{figure.caption.38}%
+\contentsline {figure}{\numberline {4.12}{\ignorespaces Bản đồ \texttt {map\_r1} của khu vực thực nghiệm và giới hạn di chuyển.}}{43}{figure.caption.39}%
+\contentsline {figure}{\numberline {4.13}{\ignorespaces Khu vực thực nghiệm.}}{44}{figure.caption.40}%
 \addvspace {10\p@ }
 \contentsfinish 

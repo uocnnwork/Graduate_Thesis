@@ -270,21 +270,7 @@ Các hệ số $\theta$ đưa những yếu tố khác đơn vị về cùng tha
 Mỗi GO chỉ ra quyết định từ thông tin mình nhận được, nên phương án được chọn có thể không tốt nhất cho toàn mạng. Quy tắc ưu tiên và yêu cầu mức cải thiện tối thiểu trước khi chuyển nhóm có thể khiến các robot được phục vụ không đều.
 
 \section{Thiết lập Wi-Fi Direct khi chuyển nhóm}\label{sec:wfd-handshake}
-Khi gia nhập một GO đang hoạt động, Client phải tìm GO, thực hiện provisioning bằng WPS/PBC (hoặc dùng thông tin nhóm lưu trước), liên kết vô tuyến và hoàn tất bắt tay bảo mật. Sau đó Client cấu hình IP trên giao diện nhóm và kiểm tra liên lạc ở tầng ứng dụng. Do GO đã tồn tại, lệnh \texttt{P2P\_CONNECT ... join} không cần thương lượng bầu GO; tuy nhiên phản hồi \texttt{P2P\_INVITE} hay \texttt{P2P\_CONNECT} riêng lẻ chưa chứng minh đường dữ liệu đã sẵn sàng~\cite{supplicant,supplicant-control}. Bảng~\ref{tab:wfd-handshake} đối chiếu trình tự nối nhóm thông thường với phần điều phối thêm của DPGR.
-
-\begin{table}[htbp]\centering\small
-\caption{Các bước kết nối WFD và phần chuẩn bị trước khi chuyển nhóm trong DPGR.}\label{tab:wfd-handshake}
-\begin{tabularx}{\textwidth}{p{0.20\textwidth}XX}
-\toprule Bước & Nối nhóm thông thường & Chuyển nhóm theo DPGR\\\midrule
-Tìm GO & Client tìm địa chỉ P2P và kênh của GO đích. & Hai GO trao đổi địa chỉ và kênh qua SD khi Client còn ở nhóm cũ; Client tìm có định hướng sau khi tách.\\
-Cho phép gia nhập & GO đích xử lý yêu cầu nối nhóm khi Client bắt đầu gia nhập. & GO đích kiểm tra sức chứa, cấp giữ chỗ có thời hạn; GO nguồn chỉ cấp \texttt{PERMIT} khi dữ liệu liên quan đã truyền xong.\\
-Nối và bảo mật & Client dùng WPS/PBC hoặc thông tin nhóm lưu trước nếu hợp lệ, rồi liên kết và bắt tay bảo mật. & Lần đầu dùng PBC; nhánh tái gia nhập GO đã có profile dùng \texttt{P2P\_INVITE} sau khi GO nguồn thấy Client rời nhóm. Nếu không thành công, thử PBC dự phòng.\\
-IP và xác minh & Cấu hình IP, sau đó ứng dụng thử liên lạc. & Gán địa chỉ IP định trước trên giao diện nhóm đã xác nhận, rồi gửi \texttt{APP\_VERIFY}.\\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-Vì vậy, DPGR chuyển việc tìm đích và xét gia nhập sang trước lúc tách; nhánh invitation tái sử dụng profile đã tạo. Nhánh này đã được thử trên Pi và tích hợp có điều kiện vào mã TurtleBot~4, nhưng chưa đo lại trên robot. Tín hiệu \texttt{INVITE\_READY} sau khi tách tạo thêm một trao đổi SD, nên lợi ích thời gian tổng thể vẫn cần đo. Invitation không thay thế association và bắt tay bảo mật. Nếu kiểm tra trước lúc tách thất bại, Client \texttt{HOLD} ở nhóm cũ; nếu gia nhập thất bại sau khi tách, nó thử quay lại nhóm cũ hoặc quét phục hồi. SD chỉ mang siêu dữ liệu điều phối, không mang khóa bảo mật.
+Khi gia nhập một GO đang hoạt động, Client phải tìm GO, thực hiện WPS/PBC hoặc dùng hồ sơ nhóm đã lưu, liên kết vô tuyến, hoàn tất bảo mật, cấu hình IP và xác minh liên lạc ở tầng ứng dụng. Do GO đã tồn tại, lệnh \texttt{P2P\_CONNECT ... join} không cần bầu GO; phản hồi \texttt{P2P\_INVITE} hay \texttt{P2P\_CONNECT} riêng lẻ vẫn chưa chứng minh đường dữ liệu đã sẵn sàng~\cite{supplicant,supplicant-control}. DPGR kiểm tra đích và điều kiện tiếp nhận trước khi Client tách; sau đó Client chỉ dùng một radio để gia nhập nhóm mới. Thiếu chấp nhận hợp lệ thì \texttt{HOLD} ở nhóm cũ; gia nhập thất bại sau khi tách thì phục hồi hoặc thử quay lại. Trình tự gia nhập bằng PBC và invitation được đối chiếu tại Bảng~\ref{tab:wfd-handshake}; số đo riêng trên phần cứng được trình bày ở Mục~\ref{sec:wfd-join-measurement}.
 
 Ký hiệu $t^{\mathrm{plan}}$ là lúc bắt đầu chuẩn bị, $t^{\mathrm{cut}}$ là lúc rời nhóm cũ và $t^{\mathrm{verify}}$ là lúc xác minh ứng dụng thành công. Thời gian gián đoạn là $T_{\mathrm{outage}}=t^{\mathrm{verify}}-t^{\mathrm{cut}}$, còn thời gian chuẩn bị và tái kết nối là $T_{\mathrm{completion}}=t^{\mathrm{verify}}-t^{\mathrm{plan}}$. Cả hai khác thời gian giao dữ liệu, chỉ kết thúc khi đích nhận đủ dữ liệu.
 
@@ -303,7 +289,7 @@ Trong nhánh một vòng SD đang triển khai, phản hồi chấp nhận đã 
 \label{fig:dpgr-move-topology}
 \end{figure}
 
-Nếu $R$ đã có thông tin nhóm lưu trước phù hợp và bật nhánh invitation, sau khi thấy $R$ rời nhóm, $A$ gửi thêm \texttt{INVITE\_READY} cho $B$ qua SD. $B$ có thể bắt đầu \texttt{P2P\_INVITE} khi nhận request hợp lệ, không phải đợi response của lượt SD đó quay lại $A$. Đây là bước tùy chọn sau tách và chưa được chứng minh làm giảm tổng thời gian chuyển giữa hai GO; khi invitation không thành công, Client dùng PBC dự phòng như Mục~\ref{sec:wfd-handshake}. Nhánh chuyển $X$ về $A$ và nhánh Client mang tin dùng cùng nguyên tắc giữ chỗ, nhưng thay robot chuyển và thứ tự các chặng dữ liệu. Riêng nhánh mang tin phải hoàn tất chặng nguồn--người giữ hộ trước khi cấp phép tách; thời gian chặng này được tính trong~\eqref{eq:u2-completion}.
+Nếu $R$ đã có thông tin nhóm lưu trước phù hợp và bật nhánh invitation, sau khi thấy $R$ rời nhóm, $A$ gửi thêm \path{INVITE_READY} cho $B$ qua SD. $B$ có thể bắt đầu \path{P2P_INVITE} khi nhận request hợp lệ, không phải đợi response của lượt SD đó quay lại $A$. Đây là bước tùy chọn sau tách và chưa được chứng minh làm giảm tổng thời gian chuyển giữa hai GO; khi invitation không thành công, Client dùng PBC dự phòng như Mục~\ref{sec:wfd-handshake}. Nhánh chuyển $X$ về $A$ và nhánh Client mang tin dùng cùng nguyên tắc giữ chỗ, nhưng thay robot chuyển và thứ tự các chặng dữ liệu. Riêng nhánh mang tin phải hoàn tất chặng nguồn--người giữ hộ trước khi cấp phép tách; thời gian chặng này được tính trong~\eqref{eq:u2-completion}.
 
 Hình~\ref{fig:dpgr-move-topology} minh họa trường hợp này: nét chấm $R\rightarrow X$ ở trạng thái đầu chỉ biểu diễn nhu cầu, không phải đường truyền dữ liệu giữa hai nhóm. Sau khi $R$ gia nhập $B$, dữ liệu mới đi qua các liên kết nội cụm $R\rightarrow B\rightarrow X$.
 

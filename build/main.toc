@@ -14,16 +14,17 @@
 \contentsline {section}{\numberline {1.5}Phương pháp nghiên cứu và tổ chức khóa luận}{3}{section.1.5}%
 \contentsline {chapter}{\numberline {2}Cơ sở lý thuyết và nghiên cứu liên quan}{4}{chapter.2}%
 \contentsline {section}{\numberline {2.1}Mạng không dây cho hệ thống đa robot}{4}{section.2.1}%
-\contentsline {section}{\numberline {2.2}Kiến trúc Wi-Fi Direct}{4}{section.2.2}%
-\contentsline {subsection}{\numberline {2.2.1}Chủ nhóm, thành viên và hình thành nhóm}{4}{subsection.2.2.1}%
-\contentsline {subsection}{\numberline {2.2.2}Liên lạc trong và ngoài nhóm}{4}{subsection.2.2.2}%
+\contentsline {section}{\numberline {2.2}Kiến trúc Wi-Fi Direct}{5}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Chủ nhóm, thành viên và hình thành nhóm}{5}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Liên lạc trong và ngoài nhóm}{5}{subsection.2.2.2}%
 \contentsline {section}{\numberline {2.3}Khám phá thiết bị và Service Discovery}{5}{section.2.3}%
-\contentsline {section}{\numberline {2.4}Một radio, chuyển nhóm và lưu giữ dữ liệu}{5}{section.2.4}%
+\contentsline {section}{\numberline {2.4}Một radio, chuyển nhóm và lưu giữ dữ liệu}{6}{section.2.4}%
 \contentsline {section}{\numberline {2.5}Nền tảng phần cứng và phần mềm TurtleBot 4}{6}{section.2.5}%
-\contentsline {section}{\numberline {2.6}Các nghiên cứu liên quan}{7}{section.2.6}%
-\contentsline {subsection}{\numberline {2.6.1}Kết nối và tổ chức nhiều nhóm Wi-Fi Direct}{7}{subsection.2.6.1}%
-\contentsline {subsection}{\numberline {2.6.2}Duy trì kết nối của mạng robot di động}{9}{subsection.2.6.2}%
-\contentsline {subsection}{\numberline {2.6.3}Khoảng trống nghiên cứu và phạm vi so sánh}{9}{subsection.2.6.3}%
+\contentsline {section}{\numberline {2.6}Các nghiên cứu liên quan}{8}{section.2.6}%
+\contentsline {subsection}{\numberline {2.6.1}Điều khiển và truyền thông trong mạng đa robot}{8}{subsection.2.6.1}%
+\contentsline {subsection}{\numberline {2.6.2}Kết nối và tổ chức nhiều nhóm Wi-Fi Direct}{8}{subsection.2.6.2}%
+\contentsline {subsection}{\numberline {2.6.3}Duy trì kết nối của mạng robot di động}{9}{subsection.2.6.3}%
+\contentsline {subsection}{\numberline {2.6.4}Khoảng trống nghiên cứu và phạm vi so sánh}{10}{subsection.2.6.4}%
 \contentsline {chapter}{\numberline {3}Mô hình hệ thống và cơ chế tái cấu hình phân tán DPGR}{11}{chapter.3}%
 \contentsline {section}{\numberline {3.1}Robot, nhóm và thời gian}{11}{section.3.1}%
 \contentsline {section}{\numberline {3.2}Đồ thị điều khiển và đồ thị dữ liệu}{12}{section.3.2}%
@@ -45,29 +46,32 @@
 \contentsline {subsection}{\numberline {3.9.5}Gộp nhóm và giảm GO độc lập}{21}{subsection.3.9.5}%
 \contentsline {subsection}{\numberline {3.9.6}Quy tắc quyết định và giới hạn tối ưu cục bộ}{22}{subsection.3.9.6}%
 \contentsline {section}{\numberline {3.10}Thiết lập Wi-Fi Direct khi chuyển nhóm}{23}{section.3.10}%
-\contentsline {section}{\numberline {3.11}Giao dịch chuyển Client giữa hai nhóm}{24}{section.3.11}%
-\contentsline {subsection}{\numberline {3.11.1}Luồng điển hình từ $R\in \EuScript C_A$ đến $X\in \EuScript C_B$}{24}{subsection.3.11.1}%
-\contentsline {subsection}{\numberline {3.11.2}Giữ chỗ, thương lượng SD và điều kiện tách}{25}{subsection.3.11.2}%
-\contentsline {section}{\numberline {3.12}Thực thi khôi phục và giới hạn của cơ chế}{26}{section.3.12}%
-\contentsline {subsection}{\numberline {3.12.1}Lỗi, rollback và tự khôi phục}{26}{subsection.3.12.1}%
-\contentsline {subsection}{\numberline {3.12.2}Xung đột, độ phức tạp và các bảo đảm}{26}{subsection.3.12.2}%
+\contentsline {section}{\numberline {3.11}Giao dịch chuyển Client giữa hai nhóm}{23}{section.3.11}%
+\contentsline {subsection}{\numberline {3.11.1}Luồng điển hình từ $R\in \EuScript C_A$ đến $X\in \EuScript C_B$}{23}{subsection.3.11.1}%
+\contentsline {subsection}{\numberline {3.11.2}Giữ chỗ, thương lượng SD và điều kiện tách}{24}{subsection.3.11.2}%
+\contentsline {section}{\numberline {3.12}Thực thi khôi phục và giới hạn của cơ chế}{25}{section.3.12}%
+\contentsline {subsection}{\numberline {3.12.1}Lỗi, rollback và tự khôi phục}{25}{subsection.3.12.1}%
+\contentsline {subsection}{\numberline {3.12.2}Xung đột, độ phức tạp và các bảo đảm}{25}{subsection.3.12.2}%
 \contentsline {chapter}{\numberline {4}Thiết kế và đánh giá mô phỏng, thực nghiệm}{27}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Mô phỏng và hiệu chuẩn tham số}{27}{section.4.1}%
-\contentsline {subsection}{\numberline {4.1.1}Mục tiêu, câu hỏi đánh giá và phạm vi mô phỏng}{27}{subsection.4.1.1}%
-\contentsline {subsection}{\numberline {4.1.2}Mô hình thực thi trên ns-3 và tham số đầu vào}{27}{subsection.4.1.2}%
-\contentsline {subsection}{\numberline {4.1.3}Cụ thể hóa tham số heuristic trong bản cài đặt}{28}{subsection.4.1.3}%
-\contentsline {subsection}{\numberline {4.1.4}Thiết lập phần cứng Raspberry Pi thu thập và hiệu chuẩn tham số đầu vào}{29}{subsection.4.1.4}%
-\contentsline {subsection}{\numberline {4.1.5}Kịch bản mô phỏng, đối chứng và khảo sát độ nhạy}{29}{subsection.4.1.5}%
-\contentsline {subsection}{\numberline {4.1.6}Cấu hình mô phỏng và phương pháp đánh giá}{31}{subsection.4.1.6}%
-\contentsline {subsection}{\numberline {4.1.7}Kết quả mô phỏng và nhận xét}{33}{subsection.4.1.7}%
-\contentsline {section}{\numberline {4.2}Thực nghiệm trên hệ thống đa robot}{39}{section.4.2}%
-\contentsline {subsection}{\numberline {4.2.1}Mục tiêu và phạm vi thực nghiệm}{39}{subsection.4.2.1}%
-\contentsline {subsection}{\numberline {4.2.2}Phần cứng thực nghiệm và kiến trúc triển khai}{39}{subsection.4.2.2}%
-\contentsline {subsection}{\numberline {4.2.3}Kịch bản thực nghiệm}{41}{subsection.4.2.3}%
-\contentsline {subsection}{\numberline {4.2.4}Thu thập log phân tán, kiểm toán toàn vẹn và giới hạn thực nghiệm}{43}{subsection.4.2.4}%
-\contentsline {subsection}{\numberline {4.2.5}Kết quả thực nghiệm và nhận xét}{44}{subsection.4.2.5}%
-\contentsline {chapter}{\numberline {5}Kết luận và hướng phát triển}{45}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Tổng kết nội dung nghiên cứu}{45}{section.5.1}%
-\contentsline {section}{\numberline {5.2}Hướng nghiên cứu tiếp theo}{46}{section.5.2}%
-\contentsline {chapter}{Tài liệu tham khảo}{47}{section*.39}%
+\contentsline {section}{\numberline {4.1}Khảo sát hiệu năng liên kết Wi-Fi Direct}{27}{section.4.1}%
+\contentsline {subsection}{\numberline {4.1.1}Khảo sát thông lượng}{27}{subsection.4.1.1}%
+\contentsline {subsection}{\numberline {4.1.2}Thiết lập kết nối GO--Client bằng PBC và invitation}{28}{subsection.4.1.2}%
+\contentsline {subsection}{\numberline {4.1.3}Trao đổi điều khiển giữa hai GO qua Service Discovery}{29}{subsection.4.1.3}%
+\contentsline {section}{\numberline {4.2}Thiết lập và kết quả mô phỏng}{30}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Mục tiêu, câu hỏi đánh giá và phạm vi mô phỏng}{30}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}Mô hình thực thi trên ns-3 và tham số đầu vào}{30}{subsection.4.2.2}%
+\contentsline {subsection}{\numberline {4.2.3}Cụ thể hóa tham số heuristic trong bản cài đặt}{31}{subsection.4.2.3}%
+\contentsline {subsection}{\numberline {4.2.4}Kịch bản mô phỏng, đối chứng và khảo sát độ nhạy}{31}{subsection.4.2.4}%
+\contentsline {subsection}{\numberline {4.2.5}Cấu hình mô phỏng và phương pháp đánh giá}{32}{subsection.4.2.5}%
+\contentsline {subsection}{\numberline {4.2.6}Kết quả mô phỏng và nhận xét}{35}{subsection.4.2.6}%
+\contentsline {section}{\numberline {4.3}Thực nghiệm trên hệ thống đa robot}{40}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Mục tiêu và phạm vi thực nghiệm}{40}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Phần cứng thực nghiệm và kiến trúc triển khai}{41}{subsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.3.3}Kịch bản thực nghiệm}{44}{subsection.4.3.3}%
+\contentsline {subsection}{\numberline {4.3.4}Thu thập log phân tán, kiểm toán toàn vẹn và giới hạn thực nghiệm}{44}{subsection.4.3.4}%
+\contentsline {subsection}{\numberline {4.3.5}Kết quả thực nghiệm và nhận xét}{46}{subsection.4.3.5}%
+\contentsline {chapter}{\numberline {5}Kết luận và hướng phát triển}{47}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Tổng kết nội dung nghiên cứu}{47}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Hướng nghiên cứu tiếp theo}{48}{section.5.2}%
+\contentsline {chapter}{Tài liệu tham khảo}{49}{section*.42}%
 \contentsfinish 

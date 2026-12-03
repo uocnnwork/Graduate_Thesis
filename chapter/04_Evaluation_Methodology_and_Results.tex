@@ -1,6 +1,88 @@
 \chapter[Thiết kế và đánh giá mô phỏng, thực nghiệm]{Thiết kế và đánh giá\NoCaseChange{\\} mô phỏng, thực nghiệm}\label{ch:evaluation}
 
-\section{Mô phỏng và hiệu chuẩn tham số}\label{sec:simulation-methodology}
+\section{Khảo sát hiệu năng liên kết Wi-Fi Direct}\label{sec:pi-calibration}
+
+\subsection{Khảo sát thông lượng}
+Hai phiên dùng cùng cặp thiết bị và cấu hình đo \texttt{iperf3} TCP bão hòa: 2412~MHz (kênh~1) và 5200~MHz (kênh~40). Mỗi phiên lần lượt đo Client$\rightarrow$GO và GO$\rightarrow$Client với một rồi bốn luồng TCP; mỗi đoạn dài 180~s.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.87\textwidth]{wfd_throughput_2412.png}
+\caption{Thông lượng TCP qua WFD ở 2412~MHz.}
+\label{fig:wfd-throughput-2412}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.87\textwidth]{wfd_throughput_5200.png}
+\caption{Thông lượng TCP qua WFD ở 5200~MHz.}
+\label{fig:wfd-throughput-5200}
+\end{figure}
+
+Ở 2412~MHz, thông lượng trung bình phía nhận của một luồng là 49,88~Mbit/s theo chiều Client$\rightarrow$GO và 34,88~Mbit/s theo chiều ngược lại; với bốn luồng lần lượt là 39,68 và 33,74~Mbit/s (Hình~\ref{fig:wfd-throughput-2412}). Ở 5200~MHz, bốn giá trị tương ứng là 71,76; 71,74; 71,40 và 71,87~Mbit/s, đồng thời đường thời gian ổn định hơn trong phiên đo này (Hình~\ref{fig:wfd-throughput-5200}). Vì thế, bản triển khai chọn 5200~MHz cho nhóm WFD.
+
+\subsection{Thiết lập kết nối GO--Client bằng PBC và invitation}\label{sec:wfd-join-measurement}
+
+Để gia nhập một nhóm WFD, Client phải tìm GO, nhận thông tin nhóm, thiết lập liên kết bảo mật, có địa chỉ IP rồi xác minh liên lạc. Trong thời gian này, Client chưa thể truyền dữ liệu qua nhóm mới, nên thời gian gia nhập làm tăng trễ phục vụ. Sử dụng lại hồ sơ nhóm đã lưu cùng invitation là một cách rút ngắn thủ tục so với PBC; Bảng~\ref{tab:wfd-handshake} đối chiếu các bước của hai cách.
+
+\begin{table}[!htbp]
+\centering\small
+\renewcommand{\arraystretch}{1.12}
+\caption{Các bước gia nhập một GO đang hoạt động qua PBC hoặc invitation.}
+\label{tab:wfd-handshake}
+\begin{tabularx}{\textwidth}{@{}p{0.18\textwidth}p{0.35\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Bước & PBC, không nạp hồ sơ & Invitation, nạp hồ sơ đã lưu \\\midrule
+Xác định GO & Client tìm GO đang hoạt động và kênh của nhóm. & Client nhận diện GO và nhóm từ hồ sơ persistent; vẫn cần tìm GO trên radio. \\
+Cấp phát thông tin nhóm & GO bật WPS/PBC; Client yêu cầu gia nhập bằng PBC để nhận thông tin nhóm cần thiết. & Client gửi invitation cho nhóm đã biết; GO không mở WPS/PBC cho lượt này. \\
+Hình thành liên kết & Client liên kết với GO và hoàn tất bắt tay bảo mật. & Client liên kết với GO bằng thông tin đã lưu và vẫn hoàn tất bắt tay bảo mật. \\
+Cấu hình và kiểm tra & Client có IP trong nhóm, rồi gửi bản tin \texttt{STATUS} để GO xác nhận liên lạc ứng dụng. & Cùng điều kiện IP và \texttt{STATUS}; phản hồi invitation riêng lẻ chưa đủ để kết luận đã nối thành công. \\\bottomrule
+\end{tabularx}
+\end{table}
+
+Việc GO chấp nhận yêu cầu invitation mới là một bước điều khiển; Client vẫn phải hình thành liên kết WFD, có địa chỉ IP và trao đổi được dữ liệu ứng dụng. Dùng lại hồ sơ giúp bỏ bước cấp phát thông tin nhóm qua WPS/PBC ở lần tái gia nhập, nhưng không bỏ liên kết vô tuyến và bắt tay bảo mật.
+
+Thời gian được đo trên R2; R1 khi triển khai thử nghiệm trên phần cứng cũng ghi nhận đã nhận bản tin \texttt{STATUS}. Bảng~\ref{tab:wfd-join-timing} tách các khoảng giữa những sự kiện. Trong các lượt được quan sát, thời gian từ yêu cầu nối đến khi hình thành nhóm của PBC trung bình là 25,887~s; lượt invitation thành công mất 12,101~s, ngắn hơn 13,786~s. Đây là so sánh mô tả trên hai lượt PBC và một lượt invitation, chưa đủ để kết luận về mức cải thiện trung bình.
+
+\begin{table}[!htbp]
+\centering\small
+\renewcommand{\arraystretch}{1.10}
+\caption{Thời gian giữa các mốc của quá trình kết nối.}
+\label{tab:wfd-join-timing}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X
+  >{\raggedleft\arraybackslash}p{0.21\textwidth}
+  >{\raggedleft\arraybackslash}p{0.21\textwidth}@{}}
+\toprule
+Khoảng thời gian & PBC (s) & Invitation (s) \\\midrule
+Bắt đầu dò GO $\rightarrow$ yêu cầu nối & $\approx$\,0,213 & $\approx$\,0,212 \\
+Yêu cầu nối $\rightarrow$ phản hồi invitation & -- & $\approx$\,3,934 \\
+Yêu cầu nối $\rightarrow$ có IP & $\approx$\,25,885 & -- \\
+Phản hồi invitation $\rightarrow$ có IP & -- & $\approx$\,8,152 \\
+Có IP $\rightarrow$ ghi nhận nhóm hình thành & $\approx$\,0,002 & $\approx$\,0,015 \\
+Ghi nhận nhóm hình thành $\rightarrow$ gửi \texttt{STATUS} đầu tiên & $\approx$\,3,029 & $\approx$\,1,784 \\\midrule
+Yêu cầu nối $\rightarrow$ nhóm hình thành & $\approx$\,25,887 & $\approx$\,12,101 \\
+Yêu cầu nối $\rightarrow$ gửi \texttt{STATUS} đầu tiên & $\approx$\,28,916 & $\approx$\,13,885 \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Trao đổi điều khiển giữa hai GO qua Service Discovery}
+Phép đo kiểm tra thời gian trao đổi điều khiển SD giữa hai GO trong mạng. RTT được tính từ lúc GO gửi lên lịch yêu cầu đến khi nhận phản hồi khớp mã giao dịch. Kết quả được thể hiện theo thống kê ở Bảng~\ref{tab:wfd-sd-first-attempt}.
+
+\begin{table}[!htbp]
+\centering\small
+\renewcommand{\arraystretch}{1.10}
+\caption{Khảo sát RTT của giao dịch SD.}
+\label{tab:wfd-sd-first-attempt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrrr@{}}
+\toprule
+Tập giao dịch & Trung bình (s) & Trung vị (s) & Nhỏ nhất (s) & Lớn nhất (s) \\\midrule
+SD hỏi--đáp GO--GO & 11,92 & 15,21 & 0,61 & 21,96 \\\bottomrule
+\end{tabularx}
+\end{table}
+
+RTT trong tập cho thấy sự dao động mạnh, khá đáng kể do yêu cầu hoặc phản hồi có thể phải chờ lượt dò/nghe tiếp theo; một radio đồng thời phục vụ nhóm WFD và hoạt động dò tìm cũng làm lịch truy cập kênh thay đổi dẫn đến thời gian dài ngắn không ổn định qua từng lượt gửi/nhận.
+
+\section{Thiết lập và kết quả mô phỏng}\label{sec:simulation-methodology}
 \subsection{Mục tiêu, câu hỏi đánh giá và phạm vi mô phỏng}
 Mô phỏng ns-3 kiểm chứng giao thức ở quy mô vượt khả năng thực nghiệm phần cứng nhỏ, tập trung vào ba câu hỏi:
 \begin{enumerate}
@@ -50,40 +132,6 @@ Chương~\ref{ch:dpgr} đặc tả hàm điểm bằng ký hiệu; Bảng~\ref{t
 
 Hệ số $\theta_M$ của nhánh gộp chỉ tác động khi có nhu cầu phù hợp. GO nguồn cấp phép tách khi phiên liên quan đã xong, không còn byte chưa xác nhận và GO đích vẫn tiếp nhận được; nếu không thì chờ hoặc hủy khi quá hạn. Tham số phục hồi danh định là $T_{\mathrm{recover}}=4\text{ s}$ và $T_{\mathrm{scan}}=500\text{ ms}$.
 
-
-\subsection{Thiết lập phần cứng Raspberry Pi thu thập và hiệu chuẩn tham số đầu vào}
-\label{sec:pi-calibration}
-
-\noindent\textbf{\underline{Cấu hình và bố trí thử nghiệm Pi}}\par
-Nền tảng Raspberry~Pi (Pi) dùng hai cấu hình để đo tham số đầu vào:
-\begin{itemize}
-\item \textbf{Kết nối WFD:} một GO và một Client đo các pha tạo/gỡ nhóm, WPS/PBC, \emph{persistent invitation}, DHCP so với IP tĩnh và các lỗi gia nhập ở Mục~\ref{sec:wfd-handshake}.
-\item \textbf{Chuyển nhóm DPGR:} ba Pi luân phiên làm GO nguồn $A$, GO đích $B$ và Client $R$; mỗi máy dùng một radio tích hợp (\texttt{phy0}, \texttt{brcmfmac}), anten nội bộ và nguồn ổn định.
-\end{itemize}
-
-Wi-Fi quản trị và WFD được tách định tuyến dù dùng cùng chip; băng tần và kênh được ghi theo lượt. Mỗi lượt có \path{run_id}, hash SHA-256 của mã và cấu hình. \path{wpa_supplicant} riêng quản lý P2P, còn watchdog khôi phục Wi-Fi quản trị và yêu cầu kiểm tra trạng thái trước lượt tiếp theo.
-
-\noindent\textbf{\underline{Các khối khảo sát truyền thông và ghi nhận mốc thời gian}}\par
-Sáu khối đo ở Bảng~\ref{tab:piblocks} gồm cả đối chiếu chuyển nhóm một vòng SD, tách sớm khi rảnh với thủ tục cũ ba vòng và khe chờ cố định.
-
-\begin{table}[!htbp]\centering\small
-\caption{Các khối khảo sát truyền thông và giao dịch trên nền tảng Raspberry Pi.}\label{tab:piblocks}
-\begin{tabularx}{\textwidth}{p{0.22\textwidth}XX}
-\toprule Khối khảo sát & Kịch bản thao tác & Tham số thu thập cho mô phỏng \\\midrule
-SD không tải & Hai GO trao đổi truy vấn/phản hồi SD trong khi Client duy trì nhóm cũ & RTT hai chiều, trễ một chiều suy ra cho mô hình, tỷ lệ phản hồi khớp, số lần timeout/retry \\
-SD có tải & Client truyền dữ liệu nội cụm khi hai GO trao đổi SD đồng thời & Mức suy giảm thông lượng hữu ích, biến thiên RTT và tỷ lệ rớt kết nối \\
-Chuyển nhóm không tải & Đối chứng thương lượng một vòng SD/guard ngắn với ba vòng SD/khe chờ cố định & Thời lượng từng pha (\texttt{PERMIT}, detach, join, IP, \texttt{APP\_VERIFY}), outage \\
-Chuyển nhóm có tải & Phát dữ liệu liên quan Client trước lúc chuyển và chỉ cấp phép tách sau khi chặng đang truyền hoàn tất & Số byte chưa xác nhận tại lúc ngắt, trễ toàn phần từ sinh nhu cầu đến khi đích nhận đủ \\
-Tiêm lỗi có kiểm soát & Mô phỏng GO đích đầy, mất phản hồi SD, đổi epoch, lỗi gia nhập, mất GO cũ & Hành vi \texttt{HOLD}, thời gian \texttt{rollback}, xác nhận không tạo thành công giả \\
-Đảo vai thiết bị & Luân phiên Pi~4B và Pi~5 qua các vai $A$, $B$, $R$ & Phân tách phân bố thời gian theo dòng thiết bị và vai trò radio \\
-\bottomrule
-\end{tabularx}\end{table}
-
-Thời lượng nội bộ tính bằng đồng hồ đơn điệu của từng Pi; sự kiện liên nút xếp theo UTC đã ghi sai lệch trước/sau phiên. Log phân biệt phản hồi API, sự kiện supplicant, IP sẵn sàng và \texttt{APP\_VERIFY} kèm hash của khối $50\text{ KiB}$. Pha thiếu hoặc quá hạn được ghi khuyết, không nội suy.
-
-Log Pi cung cấp cho ns-3 trễ và lỗi SD, thời gian hình thành/rời/gia nhập nhóm, thiết lập IP, \texttt{APP\_VERIFY}, thông lượng nội cụm, byte chưa xác nhận lúc tách và thời gian \texttt{rollback}.
-
-Khi đủ mẫu, báo cáo trung vị và phân vị từng pha; lượt quá hạn tính vào tỷ lệ thất bại. Nếu đủ phiên độc lập, chia phiên để hiệu chuẩn và kiểm định, không chia các gói cùng phiên.
 
 \subsection{Kịch bản mô phỏng, đối chứng và khảo sát độ nhạy}
 

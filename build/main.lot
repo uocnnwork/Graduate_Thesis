@@ -3,14 +3,15 @@
 \addvspace {10\p@ }
 \contentsline {table}{\numberline {3.1}{\ignorespaces Các ký hiệu chính của mô hình.}}{14}{table.caption.13}%
 \contentsline {table}{\numberline {3.2}{\ignorespaces Ý nghĩa các hành vi của DPGR.}}{14}{table.caption.14}%
-\contentsline {table}{\numberline {3.3}{\ignorespaces Các bước kết nối WFD và phần chuẩn bị trước khi chuyển nhóm trong DPGR.}}{23}{table.caption.19}%
-\contentsline {table}{\numberline {3.4}{\ignorespaces Các pha logic của giao dịch chuyển nhóm.}}{25}{table.caption.21}%
+\contentsline {table}{\numberline {3.3}{\ignorespaces Các pha logic của giao dịch chuyển nhóm.}}{24}{table.caption.20}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {4.1}{\ignorespaces Giá trị danh định của các tham số trong bản mô phỏng.}}{28}{table.caption.22}%
-\contentsline {table}{\numberline {4.2}{\ignorespaces Các khối khảo sát truyền thông và giao dịch trên nền tảng Raspberry Pi.}}{30}{table.caption.23}%
-\contentsline {table}{\numberline {4.3}{\ignorespaces DPGR và ba chính sách đối chứng trong mô phỏng.}}{30}{table.caption.24}%
-\contentsline {table}{\numberline {4.4}{\ignorespaces Cấu hình chung của hai miền mô phỏng.}}{31}{table.caption.25}%
-\contentsline {table}{\numberline {4.5}{\ignorespaces Kích thước hai miền chuyển động theo quy mô}}{31}{table.caption.26}%
-\contentsline {table}{\numberline {4.6}{\ignorespaces Cấu hình phiên thực nghiệm tích hợp năm robot và Pi~5.}}{43}{table.caption.38}%
+\contentsline {table}{\numberline {4.1}{\ignorespaces Các bước gia nhập một GO đang hoạt động qua PBC hoặc invitation.}}{28}{table.caption.23}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Thời gian giữa các mốc của quá trình kết nối.}}{29}{table.caption.24}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Khảo sát RTT của giao dịch SD.}}{29}{table.caption.25}%
+\contentsline {table}{\numberline {4.4}{\ignorespaces Giá trị danh định của các tham số trong bản mô phỏng.}}{31}{table.caption.26}%
+\contentsline {table}{\numberline {4.5}{\ignorespaces DPGR và ba chính sách đối chứng trong mô phỏng.}}{32}{table.caption.27}%
+\contentsline {table}{\numberline {4.6}{\ignorespaces Cấu hình chung của hai miền mô phỏng.}}{33}{table.caption.28}%
+\contentsline {table}{\numberline {4.7}{\ignorespaces Kích thước hai miền chuyển động theo quy mô}}{33}{table.caption.29}%
+\contentsline {table}{\numberline {4.8}{\ignorespaces Cấu hình phiên thực nghiệm tích hợp năm robot và Pi~5.}}{45}{table.caption.41}%
 \addvspace {10\p@ }
 \contentsfinish 
