@@ -1,0 +1,54 @@
+\chapter{Đối chiếu thuật toán với mã nguồn}\label{app:traceability}
+\section{Nguồn triển khai được đối chiếu}
+Mô tả cơ chế trong khóa luận được đối chiếu với thư mục dự án DPGR tại \path{scratch/DPGR}. Mã đang dùng nằm trong \path{src/}; cây \path{archive/} là tư liệu lịch sử. Các tệp dưới đây có đường dẫn tương đối từ gốc dự án. Khi trình bày kết quả cần ghi mã băm nguồn, binary, tệp cấu hình và đầu vào của đúng chiến dịch, vì tệp cấu hình có thể tiếp tục được thay đổi.
+\begin{longtable}{p{0.46\textwidth}p{0.44\textwidth}}
+\toprule Thành phần & Nội dung đối chiếu\\\midrule\endhead
+\path{src/engine.cc} & Cờ chạy, thời gian và thành phần engine\\
+\path{src/model.h} & Trạng thái robot, cache và giao dịch\\
+\path{src/decision_policy.h} & Điểm cục bộ, trọng số và điều kiện chọn hành vi vùng phủ\\
+\path{src/components/u2_candidate_flow.inc} & Tạo ứng viên nhu cầu từ snapshot và chọn đề nghị\\
+\path{src/components/engine_core.inc} & Wi-Fi, radio, trace và khởi tạo môi trường\\
+\path{src/components/membership_transaction.inc} & Slot, promotion và chuyển thành viên\\
+\path{src/components/control_dispatch.inc} & Xử lý admission, permit và phản hồi\\
+\path{src/components/control_transport.inc} & Ma trận vai/liên kết và vận chuyển điều khiển\\
+\path{src/components/mobility_intent.inc} & Nhu cầu chuyển động và quan sát\\
+\path{src/scheduler_v2.h} & Chi phí dự báo và chọn thời điểm trên lưới\\
+\path{config/campaign_config.json} & Tham số chiến dịch chính, gồm phạm vi radio, lifetime và mốc TDR\\
+\path{scripts/run_campaign.py} & Chạy, kiểm bất biến và tính DDR, TDR, MDL, ARDT\\
+\bottomrule
+\end{longtable}
+Đường control GO--GO trong engine là vận chuyển trừu tượng; phần cứng dùng backend SD riêng. Các số mặc định không được gọi là số đo. Cần đóng băng hash các tệp khi chạy campaign chính thức vì thay đổi ngữ nghĩa job hoặc policy làm mất khả năng so sánh trực tiếp với campaign trước.
+
+\section{Ma trận mức thực hiện}
+\begin{longtable}{p{0.30\textwidth}p{0.28\textwidth}p{0.30\textwidth}}
+\toprule Thành phần & Mô phỏng hiện tại & Phần cứng trong phạm vi khóa luận\\\midrule\endhead
+Nhu cầu phân tán & Agent nhận job cục bộ, GO nhận digest qua gói & Job ảnh và báo cáo cục bộ theo thiết kế\\
+Chọn vai và thành viên & Policy adaptive và máy trạng thái tích hợp & Chỉ bật từng nhánh sau kiểm chức năng\\
+GO--GO control & Gói socket trừu tượng, relay GO tùy chọn & SD trực tiếp, không relay nhiều chặng\\
+Gia nhập WFD & Delay và trạng thái logic & Sự kiện WFD, đối chiếu GO MAC và IP\\
+Xác minh & PING/PONG ứng dụng & ACK ứng dụng và kiểm đối tượng\\
+Thời điểm chuyển & Scheduler chi phí trên lưới & Earliest-safe/queue-aware cần phân biệt dự báo và drain ACK\\
+Vùng phủ & Bán kính giới hạn danh định $17\text{ m}$ của kịch bản hiện hành & Cần phép đo radio theo khoảng cách; $17\text{ m}$ chưa phải kết quả đo Pi\\
+Chuyển động & Agent sinh mục tiêu trong mặt phẳng & Bộ điều khiển robot, định vị và tránh vật cản\\
+\bottomrule
+\end{longtable}
+
+\chapter{Đặc tả dữ liệu và quy trình đánh giá}\label{app:logging}
+\section{Các trường log tối thiểu}
+Mỗi event có \texttt{run\_id}, \texttt{robot\_id}, \texttt{session\_id}, timestamp, event, role, GO ID và epoch. Bản tin có source, destination, message type, sequence, proposal, lifetime/lease, TX/RX và kết quả kiểm. Job có source/destination, \path{release_ms}, hết hiệu lực cứng (cột \path{deadline_ms} lịch sử của trace ns-3), mốc đúng hạn mềm của cấu hình phân tích, kích thước, byte nhận duy nhất, \path{received_at_ms}, hash và lý do thất bại. Nếu bật ACK về nguồn thì byte và thời điểm ACK là trường bổ sung, không quyết định DDR/TDR. Motion có vị trí, vận tốc, mục tiêu, hệ tọa độ và chất lượng định vị.
+
+Tên trường trong schema phần cứng có thể khác trace ns-3; bộ ghép phải ánh xạ tường minh, không coi hai timestamp cùng tên có cùng ngữ nghĩa. Raw log không bị sửa khi phân tích; file dẫn xuất phải ghi phiên bản parser và hash đầu vào.
+
+\section{Các điều kiện bắt buộc trước tổng hợp kết quả}
+\begin{enumerate}
+\item Chốt ngữ nghĩa nhu cầu cùng nhóm và cờ policy; kiểm offered workload giống nhau trong cặp đối chứng.
+\item Kiểm hash nguồn/binary/input và ghi thời gian đo, kênh, thiết bị, seed hoặc ID phiên.
+\item Kiểm membership không chồng, permit không hết hạn và APP\_VERIFY có bằng chứng hai đầu.
+\item Phân loại HOLD trước tách, join failure, rollback, partition và dữ liệu quá hạn thành các nhóm riêng.
+\item Kiểm byte nhận duy nhất không vượt offered; nếu bật ACK về nguồn thì kiểm riêng ACK không vượt byte đã phát, không đếm trùng chunk hoặc duplicate ACK.
+\item Giữ run thất bại trong mẫu tính xác suất lỗi; không trộn timeout vào phân bố latency thành công như một số đo đầy đủ.
+\item Ghép cặp theo seed/phiên, công bố số mẫu và khoảng tin cậy; tách tập hiệu chuẩn và xác nhận.
+\end{enumerate}
+
+\section{Mẫu thông tin cần có trong bảng kết quả sau này}
+Bảng cấu hình phải nêu phiên bản giao thức, mô hình radio, số robot/GO, kích thước miền, tải, tốc độ, cả $q_j$ và $e_j$, cùng phạm vi SD một chặng. Bảng hiệu năng phải nêu số nhu cầu phát, DDR, TDR, MDL, ARDT, HOLD theo lý do và overhead; số lần đổi vai/chuyển nhóm là thống kê chẩn đoán. Bảng hiệu chuẩn phải nêu model thiết bị, vai, điều kiện tải, số mẫu thành công/thất bại, phân vị và cách xử lý timeout. Không điền số minh họa vào các bảng như thể đó là số đo.

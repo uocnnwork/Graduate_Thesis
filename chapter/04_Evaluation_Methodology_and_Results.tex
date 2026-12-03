@@ -1,0 +1,450 @@
+\chapter[Thiết kế và đánh giá mô phỏng, thực nghiệm]{Thiết kế và đánh giá\NoCaseChange{\\} mô phỏng, thực nghiệm}\label{ch:evaluation}
+
+\section{Mô phỏng và hiệu chuẩn tham số}\label{sec:simulation-methodology}
+\subsection{Mục tiêu, câu hỏi đánh giá và phạm vi mô phỏng}
+Mô phỏng ns-3 kiểm chứng giao thức ở quy mô vượt khả năng thực nghiệm phần cứng nhỏ, tập trung vào ba câu hỏi:
+\begin{enumerate}
+\item Cơ chế phân tán DPGR có duy trì các bất biến an toàn thành viên và chỉ ghi nhận hoàn tất nhu cầu khi đích nhận đủ dữ liệu qua đường truyền hợp lệ trong cụm hay không?
+\item Việc chạy song song luồng phục vụ nhu cầu và luồng tối ưu vùng phủ cải thiện tỷ lệ hoàn tất dữ liệu đúng hạn trong những điều kiện mật độ, tải và chuyển động nào?
+\item Mức cải thiện đó phải đánh đổi bao nhiêu chi phí điều khiển và thời gian gián đoạn so với ba đối chứng: chỉ xét nhu cầu, chỉ tối ưu vùng phủ và cụm cố định có phục hồi?
+\end{enumerate}
+
+Tham số đầu vào lấy từ phép đo Raspberry~Pi ở Mục~\ref{sec:pi-calibration}.
+
+\subsection{Mô hình thực thi trên ns-3 và tham số đầu vào}
+Bộ mô phỏng \texttt{ns-3.41} giữ trạng thái và bộ nhớ quan sát có thời hạn riêng cho từng robot, trao đổi bản tin điều khiển và ghi nhật ký sự kiện. Dữ liệu và ACK ứng dụng chỉ đi qua liên kết GO--Client nội cụm; hai Client cùng nhóm trao đổi qua GO. Các GO khác cụm chỉ trao đổi điều khiển SD trực tiếp một chặng; không chuyển dữ liệu qua SD hoặc nhiều GO.
+
+Vị trí khởi tạo, waypoint và nhu cầu được tạo trước bằng các luồng ngẫu nhiên tách theo $(\text{master\_seed}, \text{robot\_id}, \text{stream\_kind})$, để các đối chứng cùng seed nhận đầu vào giống nhau. GO chỉ quyết định từ bản tin đã nhận và cache cục bộ, không đọc lịch tương lai. Cấu hình ở Mục~\ref{sec:sim-evaluation-setup}; mỗi cấu hình thay đổi được lưu cùng hash và tham số riêng.
+
+
+
+\subsection{Cụ thể hóa tham số heuristic trong bản cài đặt}
+\label{sec:simulation-heuristic-settings}
+
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.08}
+\caption{Giá trị danh định của các tham số trong bản mô phỏng.}
+\label{tab:score-coefficients}
+\begin{tabularx}{\textwidth}{@{}p{0.17\textwidth}p{0.40\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Nhóm & Tham số và giá trị & Vai trò \\\midrule
+\texttt{REASSIGN} & $\theta_R=110$, $\theta_f=45$ & Thưởng khi gần GO đích hơn; xét mức thiếu hụt nhu cầu \\
+ & $\theta_{R0}=300$, $\theta_{\varepsilon R}=90$ & Chi phí đổi nhóm; phạt sai số vị trí \\
+ & $\theta_E=350$, $\theta_F=500$ & Ưu tiên robot gần rìa; dự báo rời vùng phủ \\
+\addlinespace[0.35em]
+\texttt{PROMOTE} & $\theta_{\mathrm{cov}}=90$, $\theta_u=2$ & Lợi ích vùng phủ cho follower; mức tài nguyên \\
+ & $\theta_{P0}=500$, $\theta_{\varepsilon P}=100$ & Chi phí tạo GO; phạt sai số vị trí \\
+ & $\theta_t=0{,}08$, $\theta_{\mathrm{pin}}=200$ & Phạt thời gian hình thành/gia nhập; các tuyến còn phải giữ \\
+\addlinespace[0.35em]
+\texttt{MERGE} & $\theta_M=0{,}03$, $\theta_C=300$ & Lợi ích nhu cầu giữa hai nhóm; chi phí theo số Client phải chuyển \\
+\addlinespace[0.35em]
+Ngưỡng chọn & $\eta_R^{\mathrm{normal}}=200$, $\eta_R^{\mathrm{urgent}}=50$ & Mức điểm tối thiểu để chuyển Client \\
+ & $\eta_P^{\mathrm{normal}}=250$, $\eta_P^{\mathrm{urgent}}=50$ & Mức điểm tối thiểu để tạo GO \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Chương~\ref{ch:dpgr} đặc tả hàm điểm bằng ký hiệu; Bảng~\ref{tab:score-coefficients} ghi giá trị danh định trong mã ns-3. Các hệ số quy đổi đại lượng khác đơn vị để so sánh ứng viên trong luồng vùng phủ, không biểu diễn xác suất hay bộ trọng số tối ưu. Luồng này chấm \texttt{REASSIGN}/\texttt{PROMOTE} theo cấu trúc nhóm; luồng nhu cầu xét tính khả thi và thời gian giao trước hạn, kể cả khi điểm vùng phủ thấp. Bộ điều phối xử lý xung đột giữa hai luồng.
+
+Hệ số $\theta_M$ của nhánh gộp chỉ tác động khi có nhu cầu phù hợp. GO nguồn cấp phép tách khi phiên liên quan đã xong, không còn byte chưa xác nhận và GO đích vẫn tiếp nhận được; nếu không thì chờ hoặc hủy khi quá hạn. Tham số phục hồi danh định là $T_{\mathrm{recover}}=4\text{ s}$ và $T_{\mathrm{scan}}=500\text{ ms}$.
+
+
+\subsection{Thiết lập phần cứng Raspberry Pi thu thập và hiệu chuẩn tham số đầu vào}
+\label{sec:pi-calibration}
+
+\noindent\textbf{\underline{Cấu hình và bố trí thử nghiệm Pi}}\par
+Nền tảng Raspberry~Pi (Pi) dùng hai cấu hình để đo tham số đầu vào:
+\begin{itemize}
+\item \textbf{Kết nối WFD:} một GO và một Client đo các pha tạo/gỡ nhóm, WPS/PBC, \emph{persistent invitation}, DHCP so với IP tĩnh và các lỗi gia nhập ở Mục~\ref{sec:wfd-handshake}.
+\item \textbf{Chuyển nhóm DPGR:} ba Pi luân phiên làm GO nguồn $A$, GO đích $B$ và Client $R$; mỗi máy dùng một radio tích hợp (\texttt{phy0}, \texttt{brcmfmac}), anten nội bộ và nguồn ổn định.
+\end{itemize}
+
+Wi-Fi quản trị và WFD được tách định tuyến dù dùng cùng chip; băng tần và kênh được ghi theo lượt. Mỗi lượt có \path{run_id}, hash SHA-256 của mã và cấu hình. \path{wpa_supplicant} riêng quản lý P2P, còn watchdog khôi phục Wi-Fi quản trị và yêu cầu kiểm tra trạng thái trước lượt tiếp theo.
+
+\noindent\textbf{\underline{Các khối khảo sát truyền thông và ghi nhận mốc thời gian}}\par
+Sáu khối đo ở Bảng~\ref{tab:piblocks} gồm cả đối chiếu chuyển nhóm một vòng SD, tách sớm khi rảnh với thủ tục cũ ba vòng và khe chờ cố định.
+
+\begin{table}[!htbp]\centering\small
+\caption{Các khối khảo sát truyền thông và giao dịch trên nền tảng Raspberry Pi.}\label{tab:piblocks}
+\begin{tabularx}{\textwidth}{p{0.22\textwidth}XX}
+\toprule Khối khảo sát & Kịch bản thao tác & Tham số thu thập cho mô phỏng \\\midrule
+SD không tải & Hai GO trao đổi truy vấn/phản hồi SD trong khi Client duy trì nhóm cũ & RTT hai chiều, trễ một chiều suy ra cho mô hình, tỷ lệ phản hồi khớp, số lần timeout/retry \\
+SD có tải & Client truyền dữ liệu nội cụm khi hai GO trao đổi SD đồng thời & Mức suy giảm thông lượng hữu ích, biến thiên RTT và tỷ lệ rớt kết nối \\
+Chuyển nhóm không tải & Đối chứng thương lượng một vòng SD/guard ngắn với ba vòng SD/khe chờ cố định & Thời lượng từng pha (\texttt{PERMIT}, detach, join, IP, \texttt{APP\_VERIFY}), outage \\
+Chuyển nhóm có tải & Phát dữ liệu liên quan Client trước lúc chuyển và chỉ cấp phép tách sau khi chặng đang truyền hoàn tất & Số byte chưa xác nhận tại lúc ngắt, trễ toàn phần từ sinh nhu cầu đến khi đích nhận đủ \\
+Tiêm lỗi có kiểm soát & Mô phỏng GO đích đầy, mất phản hồi SD, đổi epoch, lỗi gia nhập, mất GO cũ & Hành vi \texttt{HOLD}, thời gian \texttt{rollback}, xác nhận không tạo thành công giả \\
+Đảo vai thiết bị & Luân phiên Pi~4B và Pi~5 qua các vai $A$, $B$, $R$ & Phân tách phân bố thời gian theo dòng thiết bị và vai trò radio \\
+\bottomrule
+\end{tabularx}\end{table}
+
+Thời lượng nội bộ tính bằng đồng hồ đơn điệu của từng Pi; sự kiện liên nút xếp theo UTC đã ghi sai lệch trước/sau phiên. Log phân biệt phản hồi API, sự kiện supplicant, IP sẵn sàng và \texttt{APP\_VERIFY} kèm hash của khối $50\text{ KiB}$. Pha thiếu hoặc quá hạn được ghi khuyết, không nội suy.
+
+Log Pi cung cấp cho ns-3 trễ và lỗi SD, thời gian hình thành/rời/gia nhập nhóm, thiết lập IP, \texttt{APP\_VERIFY}, thông lượng nội cụm, byte chưa xác nhận lúc tách và thời gian \texttt{rollback}.
+
+Khi đủ mẫu, báo cáo trung vị và phân vị từng pha; lượt quá hạn tính vào tỷ lệ thất bại. Nếu đủ phiên độc lập, chia phiên để hiệu chuẩn và kiểm định, không chia các gói cùng phiên.
+
+\subsection{Kịch bản mô phỏng, đối chứng và khảo sát độ nhạy}
+
+\noindent\textbf{\underline{Các chính sách đối chứng}}\par
+Bảng~\ref{tab:sim-policies} đối chiếu DPGR ($F$) với ba chính sách ($D,V,C$) trên cùng lịch nhu cầu, chuyển động và radio.
+
+\begin{table}[!htbp]\centering\small
+\caption{DPGR và ba chính sách đối chứng trong mô phỏng.}\label{tab:sim-policies}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.27\textwidth}p{0.27\textwidth}X}
+\toprule Chính sách & Cấu hình & Vai trò trong so sánh \\\midrule
+$F$ (\path{dpgr}) & Bật đồng thời luồng nhu cầu, luồng vùng phủ và đổi vai GO & Chính sách đầy đủ đại diện cho cơ chế DPGR đề xuất \\
+$D$ (\path{demand_only}) & Chỉ bật luồng nhu cầu và phục hồi; tắt hành vi thuần vùng phủ & Đối chứng bóc tách đóng góp riêng của luồng tối ưu vùng phủ \\
+$V$ (\path{coverage_only}) & Chỉ bật luồng vùng phủ và phục hồi; tắt kích hoạt theo nhu cầu & Đối chứng bóc tách đóng góp riêng của luồng nhu cầu \\
+$C$ (\path{fixed}) & Khóa tái cấu hình tự nguyện; vẫn phục hồi liên kết ngoài ý muốn & Đối chứng nền đo lợi ích tổng thể của tái cấu hình động \\
+\bottomrule
+\end{tabularx}\end{table}
+
+\noindent\textbf{\underline{Trình tự kiểm tra và khảo sát độ nhạy}}\par
+Quy trình gồm ba bước:
+\begin{enumerate}
+\item \textbf{Kiểm chứng:} ca $3$ và $5$ robot kiểm admission, lease, dữ liệu đang truyền, lỗi gia nhập/rollback, epoch, mất GO và tranh chấp hai luồng; cùng cấu hình và seed phải cho cùng hash trace.
+\item \textbf{Đánh giá chính:} chạy $F,D,V,C$ với đầu vào và seed ghép cặp ở quy mô $5$, $10$, $20$ robot trên hai miền (Bảng~\ref{tab:sim-arena-size}). Chỉ tổng hợp lượt đạt bất biến và cùng bản biên dịch; cấu hình thay đổi được lưu riêng.
+\item \textbf{Độ nhạy dự kiến:} thay lần lượt bán kính $R$, miền, hạn $e_j-r_j$, tải, lỗi/trễ SD và thời gian gia nhập quanh Bảng~\ref{tab:n0workload}; khảo sát hệ số Bảng~\ref{tab:score-coefficients} theo tỷ lệ hoặc bỏ từng hạng tử nếu vẫn thỏa điều kiện cứng.
+\end{enumerate}
+
+\subsection{Cấu hình mô phỏng và phương pháp đánh giá}
+\label{sec:sim-evaluation-setup}
+
+Hai miền dùng cùng bản biên dịch, bốn chính sách và mười seed mỗi quy mô. Lịch nhu cầu giống nhau theo cặp quy mô--seed; vị trí và waypoint thay đổi theo miền. Bảng~\ref{tab:n0workload}--\ref{tab:sim-arena-size} ghi cấu hình. SD, JOIN và goodput dùng giá trị danh định từ ba Pi, chưa phải phân bố đo trên nhiều bố trí.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Cấu hình chung của hai miền mô phỏng.}
+\label{tab:n0workload}
+\begin{tabularx}{\textwidth}{p{0.30\textwidth}X}
+\toprule
+Tham số & Giá trị \\
+\midrule
+Bộ mô phỏng & ns-3.41\\
+Số robot/GO ban đầu & $5/2$, $10/4$, $20/8$; sức chứa tối đa $K_g=4$ robot mỗi cụm, kể cả GO \\
+Thời lượng và lặp & $900\text{ s}$/lượt; seed $21$--$30$; $10$ lượt cho mỗi cặp quy mô--chính sách--miền \\
+Mô hình chuyển động & Waypoint ngẫu nhiên; vận tốc $0{,}15$--$0{,}50\text{ m/s}$; dừng $2$--$5\text{ s}$; tối đa $60\text{ s}$ cho mỗi waypoint trước khi chọn mục tiêu tiếp theo \\
+Sinh nhu cầu & Lần đầu trong $65$--$180\text{ s}$; khoảng giữa hai lần $181$--$220\text{ s}$; ngừng sinh sau $700\text{ s}$ \\
+Dữ liệu và mốc thời gian & Blob proxy $50\text{ KiB}$/nhu cầu; mốc TDR $q_j-r_j=60\text{ s}$; hết hiệu lực $e_j-r_j=180\text{ s}$ \\
+Tải bổ sung & Không có lưu lượng nền; không yêu cầu ACK ảnh về nguồn; kết quả giao được xác nhận ở đích \\
+Bán kính và liên kết & $R=20\text{ m}$ cho điều khiển và dữ liệu; SD trực tiếp một chặng GO--GO; không chuyển tiếp SD hoặc dữ liệu nhu cầu giữa GO \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Kích thước hai miền chuyển động theo quy mô}
+\label{tab:sim-arena-size}
+\begin{tabular}{ccc}
+\toprule
+Số robot & Miền nhỏ (m) & Miền lớn (m) \\
+\midrule
+$5$ & $20\times12$ & $28\times16$ \\
+$10$ & $32\times20$ & $40\times25$ \\
+$20$ & $40\times27$ & $50\times32$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Trên cả hai miền có $2\times3\times4\times10=240$ lượt chạy, dùng cùng mã băm bản biên dịch và không có lượt nào vi phạm bộ kiểm toán bất biến.
+Với tập nhu cầu phát sinh $\mathcal J$ trong cửa sổ đo $60$--$700\text{ s}$, mỗi nhu cầu $j$ có kích thước $b_j$, thời điểm sinh $r_j$, mốc đúng hạn $q_j$, thời điểm hết hiệu lực $e_j$ như~\eqref{eq:job}, thời điểm dữ liệu sẵn sàng $a_j\geq r_j$ và thời điểm đích nhận đủ dữ liệu $c_j$; đặt $c_j=\varnothing$ nếu đích không nhận đủ trong phiên. Bốn chỉ số dùng thống nhất trong biểu đồ đối chứng được định nghĩa như sau. \emph{Demand Delivery Ratio} (DDR) đo tỷ lệ nhu cầu đã tới đích đầy đủ, còn \emph{Timely Delivery Ratio} (TDR) thêm điều kiện hoàn tất trước mốc mong muốn:
+\begin{equation}
+\mathrm{DDR}=\frac{100}{|\mathcal J|}\sum_{j\in\mathcal J}\mathbf 1\{c_j\ne\varnothing\},\qquad
+\mathrm{TDR}=\frac{100}{|\mathcal J|}\sum_{j\in\mathcal J}\mathbf 1\{c_j\ne\varnothing\land c_j\le q_j\}.
+\label{eq:n5timely}
+\end{equation}
+Hai tỷ lệ này tính theo \emph{nhu cầu dữ liệu hoàn chỉnh}, không theo mảnh truyền. Chúng không yêu cầu ACK dữ liệu ở tầng ứng dụng về nguồn; mốc $c_j$ được xác định từ nhật ký đích. Một nhu cầu giao sau $q_j$ nhưng trước $e_j$ đóng góp DDR mà không đóng góp TDR. \emph{Median Delivery Latency} (MDL) là trung vị $c_j-r_j$ trên tập nhu cầu đã giao đầy đủ $\mathcal J_{\mathrm{rx}}=\{j:c_j\ne\varnothing\}$, tính bằng giây; nếu tập này rỗng, MDL không xác định. Độ trễ toàn phần và độ trễ phục vụ lần lượt là
+\begin{equation}
+\begin{aligned}
+\mathrm{MDL}&=\operatorname{median}_{j\in\mathcal J_{\mathrm{rx}}}(c_j-r_j),\\
+T_j^{\mathrm{e2e}}&=c_j-r_j
+=T_j^{\mathrm{network}}+(a_j-r_j),\\
+T_j^{\mathrm{network}}&=c_j-a_j.
+\end{aligned}
+\label{eq:n5delay}
+\end{equation}
+trong đó $T_j^{\mathrm{e2e}}$ đo tổng thời gian chờ từ khi robot có nhu cầu, còn $T_j^{\mathrm{network}}$ tách riêng thời gian sau khi dữ liệu sẵn sàng. \emph{Average Robot Disconnection Time} (ARDT) là tổng thời gian các robot không có liên kết cụm hợp lệ, chia đều cho $N$ robot:
+\begin{equation}
+\begin{aligned}
+\mathrm{ARDT}&=\frac{1}{N}\sum_{i=1}^{N}\int_0^T o_i(t)\,\mathrm dt,\\
+o_i(t)&=\begin{cases}
+1, & \rho_i(t)\in\{\mathrm{TRANSITION},\mathrm{PARTITIONED}\}\ \text{hoặc}\ g_i(t)=\varnothing,\\
+1, & \rho_i(t)=\mathrm{CLIENT},\ g_i(t)\ne\varnothing,\
+\|\mathbf p_i(t)-\mathbf p_{g_i(t)}(t)\|>R,\\
+0, & \text{các trường hợp còn lại}.
+\end{cases}
+\end{aligned}
+\label{eq:ardt}
+\end{equation}
+Vì tổng được lấy theo robot, hai robot cùng mất kết nối trong $10\text{ s}$ đóng góp $20\text{ robot-s}$ trước khi chia cho $N$. Mô phỏng xấp xỉ tích phân bằng mẫu trạng thái mỗi $1\text{ s}$, cộng thời gian ở vai trò tạm rời cụm, trạng thái phân mảnh và thời gian Client ở ngoài vùng phủ GO; ba loại trạng thái này loại trừ nhau trong cùng một mẫu. ARDT là tổng thời gian mất kết nối bình quân mỗi robot trong toàn phiên, không phải độ dài trung bình của một sự cố mất kết nối.
+
+Các tham số đầu ra được phân tầng rõ ràng theo bốn nhóm:
+\begin{itemize}
+\item \textbf{Chỉ tiêu hiệu năng chính:} DDR và TDR để kết luận khả năng phục vụ nhu cầu dữ liệu của cơ chế; MDL chỉ so sánh trên các nhu cầu thực sự tới đích.
+\item \textbf{Chỉ tiêu độ trễ, liên kết và công bằng:} trung vị và phân vị cao của $T^{\mathrm{e2e}}$ và $T^{\mathrm{network}}$; ARDT trên biểu đồ chính; mức sẵn sàng nhóm tương ứng $1-\mathrm{ARDT}/T$; phân vị thời gian gián đoạn; và chỉ số công bằng Jain trên lượng byte đúng hạn giữa các nguồn có nhu cầu.
+\item \textbf{Thống kê chẩn đoán cơ chế hai luồng:} số lượng ứng viên được đề xuất/chọn/hoãn theo từng luồng (\texttt{demand} và \texttt{coverage}); số lần \texttt{HOLD} phân loại theo nguyên nhân; số lần \texttt{MOVE}, \texttt{APP\_VERIFY} và \texttt{rollback}; số GO hoạt động và số lần đổi vai được giữ làm thống kê chẩn đoán, không đưa thành cột trong hình đối chứng chính.
+\item \textbf{Cổng bất biến an toàn:} kiểm tra không tồn tại hai cụm đồng thời trên một radio; không tách khỏi cụm khi sổ truyền còn byte chưa ACK; không phát sinh ACK sai cụm hoặc thành công giả trước \texttt{APP\_VERIFY}. Mọi lượt chạy vi phạm bất biến đều bị loại khỏi kết luận hiệu năng và phải báo cáo nguyên nhân riêng.
+\end{itemize}
+
+\subsection{Kết quả mô phỏng và nhận xét}
+\label{sec:simulation-results}
+
+\noindent\textbf{\underline{Tỷ lệ giao dữ liệu thành công (DDR)}}\par
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[c]{0.385\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/DDR1.png}\\[-0.3ex]
+{\footnotesize (a) Miền nhỏ}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.385\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/DDR2.png}\\[-0.3ex]
+{\footnotesize (b) Miền lớn}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.18\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/chuThich1.png}\\[-0.3ex]
+{\footnotesize (c) Chú thích}
+\end{minipage}
+\caption{Tỷ lệ nhu cầu được giao đầy đủ ở đích (DDR) theo quy mô mạng và kích thước miền.}
+\label{fig:sim-ddr-arenas}
+\end{figure}
+
+\textbf{Trên toàn bộ nhu cầu}, Hình~\ref{fig:sim-ddr-arenas} cho thấy DPGR giao đủ dữ liệu nhiều hơn cụm cố định ở cả ba quy mô và hai miền. Với $10$ robot, DDR của DPGR đạt $59{,}64\%$ ở miền nhỏ và $53{,}62\%$ ở miền lớn, so với $30{,}70\%$ và $35{,}79\%$ của cụm cố định. Cụm cố định không chủ động đưa hai đầu nhu cầu về chung nhóm, nên chủ yếu phục vụ được những cặp đã cùng nhóm hoặc tình cờ trở nên cùng nhóm sau phục hồi liên kết; DPGR có thêm hành vi chuyển nhóm theo nhu cầu. Tuy nhiên, DPGR không luôn dẫn đầu: ở miền nhỏ, chỉ tối ưu vùng phủ đạt $60{,}78\%$, nhỉnh hơn DPGR. Việc chuyển nhóm định kỳ theo hướng di chuyển có thể sắp xếp sẵn một số cặp vào cùng nhóm trước khi nhu cầu xuất hiện, đồng thời tránh tranh chấp với luồng nhu cầu. Ở miền lớn, cơ hội sắp xếp sẵn đó ít hơn, trong khi khả năng chuyển theo nhu cầu giúp DPGR đạt $53{,}62\%$, cao hơn chỉ tối ưu vùng phủ ($49{,}68\%$) và chỉ xét nhu cầu ($47{,}57\%$). Với $20$ robot, DDR của DPGR còn $30{,}11\%$ và $31{,}40\%$ theo hai miền, gần các chính sách một luồng; thêm một luồng quyết định không bù được số cơ hội truyền bị hạn chế ở cấu hình này.
+
+\textbf{Riêng nhu cầu ngoại cụm}, DDR thấp hơn rõ so với tập chung vì nguồn và đích chưa thể truyền trực tiếp trong một nhóm tại lúc phát sinh nhu cầu. Với $10$ robot, DPGR giao được $51{,}78\%$ nhu cầu ngoại cụm ở miền nhỏ và $44{,}40\%$ ở miền lớn; cụm cố định lần lượt chỉ đạt $14{,}48\%$ và $27{,}26\%$. DPGR có thể chuyển một Client hoặc dùng Client mang tin để tạo đường truyền nội cụm mới. Cụm cố định không xét các hành vi này, nhưng vẫn có một số lượt ngoại cụm thành công khi chuyển động gây mất liên kết và cơ chế phục hồi ghép robot vào nhóm khác. Chỉ tối ưu vùng phủ không đọc nhu cầu để chọn người chuyển, song một lần tái cấu hình theo vị trí cũng có thể tình cờ đưa nguồn và đích về cùng nhóm: ở $10$ robot miền nhỏ, DDR ngoại cụm của chính sách này là $51{,}29\%$, gần DPGR ($51{,}78\%$). Tuy vậy, ở $20$ robot, DDR ngoại cụm của DPGR giảm xuống $24{,}18\%$ và $26{,}38\%$; khi nhiều nhu cầu phải qua GO, sức chứa, điều kiện phủ và thời gian giao dịch giới hạn số phương án có thể hoàn tất trước khi nhu cầu hết hiệu lực.
+
+DDR chung được hình thành từ tỷ lệ giao thành công của nhu cầu nội cụm và ngoại cụm, với trọng số là số nhu cầu của từng loại. Chẳng hạn, ở $10$ robot miền nhỏ, khoảng $74\%$ nhu cầu của DPGR là ngoại cụm: DDR ngoại cụm $51{,}78\%$ kéo DDR chung xuống $59{,}64\%$, dù phần nội cụm giao thành công với tỷ lệ cao hơn. Khi lên $20$ robot, tỷ trọng ngoại cụm tăng lên khoảng $79\%$, đồng thời DDR ngoại cụm giảm còn $24{,}18\%$; hai thay đổi này cùng góp phần đưa DDR chung xuống $30{,}11\%$. Như vậy, kết quả chung giảm không chỉ vì có nhiều nhu cầu khó hơn: khả năng xử lý chính các nhu cầu ngoại cụm cũng suy giảm. Ở $10$ robot miền lớn, tỷ trọng ngoại cụm lại thấp hơn miền nhỏ (khoảng $67\%$ so với $74\%$), nhưng cả DDR ngoại cụm lẫn DDR chung đều thấp hơn; điều đó phù hợp với việc các cặp GO ít có liên kết trực tiếp và phục hồi liên kết xảy ra thường hơn. Tập ngoại cụm được xác định tại lúc sinh nhu cầu theo trạng thái riêng của từng đối chứng, nên DDR chung là căn cứ so sánh chính sách chính, còn DDR ngoại cụm giải thích phần khó của kết quả chung.
+
+\noindent\textbf{\underline{Tỷ lệ giao đúng hạn và trung vị độ trễ (TDR, MDL)}}\par
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[c]{0.385\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/TDR1.png}\\[-0.3ex]
+{\footnotesize (a) Miền nhỏ}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.385\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/TDR2.png}\\[-0.3ex]
+{\footnotesize (b) Miền lớn}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.18\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/chuThich1.png}\\[-0.3ex]
+{\footnotesize (c) Chú thích}
+\end{minipage}
+\caption{Tỷ lệ nhu cầu tới đích trong $60\text{ s}$ từ lúc sinh (TDR).}
+\label{fig:sim-tdr-arenas}
+\end{figure}
+
+\textbf{Trên toàn bộ nhu cầu}, TDR trong Hình~\ref{fig:sim-tdr-arenas} thấp hơn DDR vì dữ liệu tới đích sau mốc $60\text{ s}$ vẫn được tính vào DDR. Với DPGR, TDR giảm từ $67{,}22\%$ xuống $13{,}79\%$ ở miền nhỏ và từ $61{,}56\%$ xuống $12{,}38\%$ ở miền lớn khi cấu hình tăng từ $5$ lên $20$ robot. DPGR vẫn vượt cụm cố định ở cả hai miền: nhiều lượt mà cụm cố định không tạo được đường giao có thể được DPGR phục vụ, dù một phần đến muộn. DPGR không luôn vượt chính sách một luồng. Tại $10$ robot miền nhỏ, chỉ tối ưu vùng phủ đạt $35{,}77\%$ so với $29{,}51\%$ của DPGR; các cặp đã được sắp xếp cùng nhóm từ trước có thể truyền ngay mà không trả chi phí chuyển theo nhu cầu sau lúc sinh. Tại $20$ robot miền nhỏ, chỉ xét nhu cầu đạt $14{,}63\%$ so với $13{,}79\%$; đối chứng này không khởi tạo các lượt chuyển nhóm chỉ để cải thiện vùng phủ. Trong DPGR, nếu một lượt chuyển vùng phủ đã bắt đầu, nó dùng radio để trao đổi và giữ quyền cập nhật trạng thái nhóm tại GO; nhu cầu mới có thể phải chờ lượt đó kết thúc.
+
+\textbf{Riêng nhu cầu ngoại cụm}, TDR của DPGR ở $10$ robot là $14{,}42\%$ trong miền nhỏ và $12{,}39\%$ trong miền lớn, thấp hơn nhiều so với DDR tương ứng ($51{,}78\%$ và $44{,}40\%$). Khác nhu cầu đã nội cụm, các lượt này phải xác định GO đích, được tiếp nhận rồi mới đổi nhóm và truyền; vì thế chuyển thành công vẫn có thể quá mốc đúng hạn. Ở $20$ robot, chỉ còn $6{,}63\%$ và $5{,}99\%$ nhu cầu ngoại cụm được giao trước $60\text{ s}$. Chỉ xét nhu cầu đạt TDR ngoại cụm $9{,}14\%$ ở miền nhỏ $20$ robot, cao hơn DPGR dù DDR ngoại cụm gần bằng nhau. Việc tắt luồng vùng phủ tránh được một nguồn tranh chấp GO, nên có thể giúp một số lượt chuyển theo nhu cầu kết thúc sớm hơn. Theo tham số danh định, một lượt trao đổi SD, gia nhập nhóm và truyền dữ liệu đã cần khoảng thời gian không nhỏ; tìm GO, chờ giao dịch hoặc thử lại tiếp tục thu hẹp thời gian còn lại.
+
+TDR chung còn được nâng bởi các lượt nội cụm không cần thương lượng chuyển nhóm. Ở $10$ robot miền nhỏ, TDR ngoại cụm của DPGR chỉ $14{,}42\%$, trong khi TDR chung đạt $29{,}51\%$; ở $20$ robot, hai tỷ lệ tương ứng còn $6{,}63\%$ và $13{,}79\%$. Khoảng cách giữa hai tỷ lệ thu hẹp khi phần nhu cầu nội cụm trong tổng số giảm, nên kết quả đúng hạn của toàn mạng ngày càng phụ thuộc vào việc giải quyết ngoại cụm. Mặt khác, ở $10$ robot miền nhỏ, DDR ngoại cụm $51{,}78\%$ nhưng TDR ngoại cụm chỉ $14{,}42\%$: nhiều nhu cầu cuối cùng vẫn tới đích song đã vượt mốc thời gian quy định. Chính các lượt giao muộn này nâng DDR chung mà không nâng TDR chung tương ứng.
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[c]{0.385\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/MDL1chung.png}\\[-0.3ex]
+{\footnotesize (a) Miền nhỏ}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.385\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/MDL2chung.png}\\[-0.3ex]
+{\footnotesize (b) Miền lớn}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.18\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/chuThich2.png}\\[-0.3ex]
+{\footnotesize (c) Chú thích}
+\end{minipage}
+\caption{Trung bình theo seed của trung vị độ trễ giao dữ liệu (MDL) trên các nhu cầu đã hoàn tất trong từng lượt chạy.}
+\label{fig:sim-mdl-all-arenas}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[c]{0.385\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/MDL1ngoaiCum.png}\\[-0.3ex]
+{\footnotesize (a) Miền nhỏ}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.385\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/MDL2ngoaiCum.png}\\[-0.3ex]
+{\footnotesize (b) Miền lớn}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.18\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/chuThich2.png}\\[-0.3ex]
+{\footnotesize (c) Chú thích}
+\end{minipage}
+\caption{Trung bình theo seed của trung vị độ trễ giao dữ liệu (MDL) trên các nhu cầu ngoại cụm đã hoàn tất trong từng lượt chạy.}
+\label{fig:sim-mdl-inter-arenas}
+\end{figure}
+
+\textbf{Trên toàn bộ nhu cầu đã giao}, Hình~\ref{fig:sim-mdl-all-arenas} cho thấy độ trễ của DPGR tăng theo các cấu hình khảo sát. Ở $5$ robot miền nhỏ, MDL là $27{,}23\text{ s}$, còn ở $20$ robot tăng lên $72{,}97\text{ s}$; miền lớn tại $20$ robot đạt $81{,}23\text{ s}$. Hai giá trị ở $20$ robot đều cao hơn chỉ xét nhu cầu ($57{,}49\text{ s}$ và $63{,}95\text{ s}$). Chỉ xét nhu cầu không khởi tạo chuyển nhóm thuần vùng phủ, nên các giao dịch phục vụ dữ liệu ít phải chia sẻ khóa GO và thời gian radio với luồng định kỳ hơn. Trong DPGR, luồng vùng phủ có thể giúp hình thành nhóm thuận lợi trước khi sinh nhu cầu, nhưng cũng có thể giữ tài nguyên hoặc làm phát sinh thêm một lần gia nhập. Chiều tác động phụ thuộc trạng thái cụ thể; MDL cao hơn cho thấy chi phí của hai luồng chưa được bù hết trong các lượt đã giao ở cấu hình này.
+
+\textbf{Riêng nhu cầu ngoại cụm đã giao}, Hình~\ref{fig:sim-mdl-inter-arenas} cho thấy MDL của DPGR ở $10$ robot là $84{,}36\text{ s}$ trong miền nhỏ và $85{,}94\text{ s}$ trong miền lớn; ở $20$ robot tăng lên $93{,}56\text{ s}$ và $94{,}05\text{ s}$. Những giá trị này cao hơn MDL chung tương ứng vì phần lớn lượt ngoại cụm phải tìm phương án chuyển hoặc mang tin, thương lượng và tái gia nhập rồi mới truyền dữ liệu. Chỉ xét nhu cầu có MDL ngoại cụm $86{,}43\text{ s}$ ở $20$ robot miền nhỏ, thấp hơn DPGR; chính sách đó không tạo thêm đề xuất vùng phủ có thể giữ khóa GO trước lúc giao dịch nhu cầu bắt đầu. Ngược lại, trong miền lớn hai chính sách gần nhau ($94{,}13\text{ s}$ và $94{,}05\text{ s}$): khi liên kết trực tiếp và điều kiện phủ hạn chế, việc bật thêm luồng vùng phủ không nhất thiết làm thay đổi thời gian của những lượt ngoại cụm cuối cùng vẫn giao được.
+
+MDL ngoại cụm cao hơn MDL chung vì kết quả chung còn chứa các lượt nội cụm thường không phải trả thời gian thương lượng và gia nhập. Ví dụ với DPGR ở $10$ robot miền nhỏ, MDL chung là $59{,}71\text{ s}$, thấp hơn MDL ngoại cụm $84{,}36\text{ s}$; ở $20$ robot, cả hai cùng tăng lên $72{,}97\text{ s}$ và $93{,}56\text{ s}$. Điều này phù hợp với xu hướng TDR ngoại cụm thấp: nhiều lượt ngoại cụm giao thành công nhưng giao muộn. Tuy nhiên, MDL là \emph{trung vị trên các nhu cầu đã giao}, không phải trung bình có thể tính bằng cách lấy tỷ trọng ngoại cụm nhân MDL của từng tập. Nhu cầu ngoại cụm thất bại không đi vào mẫu, nên tỷ trọng ngoại cụm trong các lượt \emph{đã giao} cũng khác tỷ trọng tại lúc sinh nhu cầu. Chẳng hạn, ở $20$ robot, MDL chung tại miền lớn ($81{,}23\text{ s}$) cao hơn miền nhỏ ($72{,}97\text{ s}$), trong khi MDL ngoại cụm gần như bằng nhau ($94{,}05\text{ s}$ so với $93{,}56\text{ s}$). Cụm cố định còn có thể đạt MDL chung thấp do nhiều nhu cầu khó không được giao: ở $5$ robot miền nhỏ, MDL của nó là $19{,}42\text{ s}$ nhưng DDR chỉ $40{,}85\%$, còn DPGR là $27{,}23\text{ s}$ với DDR $85{,}16\%$. Do đó, cần đọc MDL chung và ngoại cụm cùng DDR, TDR để tránh kết luận rằng độ trễ thấp luôn đồng nghĩa mạng phục vụ tốt hơn.
+
+\noindent\textbf{\underline{Thời gian mất kết nối bình quân (ARDT)}}\par
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[c]{0.385\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/ARDT1.png}\\[-0.3ex]
+{\footnotesize (a) Miền nhỏ}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.385\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/ARDT2.png}\\[-0.3ex]
+{\footnotesize (b) Miền lớn}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.18\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/chuThich2.png}\\[-0.3ex]
+{\footnotesize (c) Chú thích}
+\end{minipage}
+\caption{Tổng thời gian mất kết nối chia bình quân theo số robot (ARDT) trong phiên $900\text{ s}$.}
+\label{fig:sim-ardt-arenas}
+\end{figure}
+
+ARDT ở Hình~\ref{fig:sim-ardt-arenas} phản ánh chi phí tách và gia nhập nhóm: giá trị thấp hơn nghĩa là mỗi robot mất kết nối ít thời gian hơn trong phiên. Với $10$ robot, DPGR đạt $45{,}89\text{ s/robot}$ ở miền nhỏ và $57{,}45\text{ s/robot}$ ở miền lớn, cao hơn chỉ xét nhu cầu ($22{,}55$ và $43{,}66\text{ s/robot}$), nhưng gần chỉ tối ưu vùng phủ ($47{,}69$ và $59{,}97\text{ s/robot}$). So với chỉ xét nhu cầu, DPGR còn chủ động chuyển nhóm khi dự báo vùng phủ bất lợi, kể cả chưa có dữ liệu cần gửi; các lần tách và gia nhập này có thể làm tăng thời gian ngắt. Chỉ tối ưu vùng phủ cũng thực hiện loại chuyển nhóm đó nên có ARDT cùng mức. Cụm cố định chủ yếu chịu ngắt do mất liên kết và phục hồi, vì vậy thường có ARDT thấp hơn, đổi lại nó không tạo nhiều cơ hội giao dữ liệu mới.
+
+Ở $20$ robot, ARDT của DPGR tăng lên $54{,}66$ và $64{,}97\text{ s/robot}$ theo hai miền. Miền rộng hơn làm liên kết GO--GO trực tiếp kém thường xuyên và tăng nhu cầu phục hồi sau khi rời vùng phủ. ARDT là thời gian mất kết nối \emph{cộng theo từng robot}, không phải thời lượng trung bình của một lần ngắt.
+
+\noindent\textbf{\underline{Tổng hợp}}\par
+Trong các cấu hình $5$--$10$ robot đã khảo sát, DPGR giữ DDR cao hơn cụm cố định và thường gần hoặc cao hơn các chính sách một luồng ở cả hai miền. Đây là mức hiệu năng tương đối cân bằng giữa các điều kiện thử, không phải bằng chứng DPGR tối ưu mọi chỉ số hoặc đã ổn định về mặt thống kê. Khi lên $20$ robot, nhu cầu ngoại cụm chiếm gần $80\%$, DDR chỉ còn khoảng $30\%$, TDR khoảng $12$--$14\%$, trong khi MDL và ARDT tăng. Vì thế phiên bản hiện tại phù hợp hơn với các cấu hình nhỏ và vừa đã xét; hiệu năng ở cấu hình $20$ robot chưa thỏa đáng.
+
+Để mở rộng quy mô, cần giảm thời gian trao đổi SD và gia nhập, hạn chế chuyển nhóm vùng phủ ít lợi ích, đồng thời cải thiện cách hai luồng chia sẻ tài nguyên GO và quan trọng nhất là phát triển thuật toán của cơ chế phụ hợp cho quy mô lớn hơn, truyền được tới những cụm xa hơn. Kết luận cũng chỉ áp dụng cho hai kích thước miền, mười seed mỗi cấu hình, bán kính và trễ kết nối danh định, có thể chưa khảo sát hết tất cả các trường hợp đặc biệt hơn.
+
+\section{Thực nghiệm trên hệ thống đa robot}\label{sec:experiment}
+\subsection{Mục tiêu và phạm vi thực nghiệm}
+Thực nghiệm kiểm chứng DPGR trên năm TurtleBot~4 di động, mỗi robot có camera và một radio WFD. Pi~5 gia nhập một nhóm để nhận ảnh, video và nối Ethernet tới máy chủ quan sát. Khác mô phỏng, phần cứng còn phải quản lý WFD, IP, camera, định vị chung và khôi phục radio sau phiên.
+
+GO chỉ trao đổi SD trực tiếp một chặng. Pi~5 không tham gia chọn vai hay chọn cụm. Log phân biệt cấu hình hai GO cố định (\texttt{DPGR-MOVE}) và cấu hình bật đổi vai (\texttt{role\_on}) theo nhánh thực sự được kiểm chứng.
+
+\subsection{Phần cứng thực nghiệm và kiến trúc triển khai}
+
+\noindent\textbf{\underline{Cấu hình phần cứng năm TurtleBot 4}}\par
+Năm TurtleBot~4 dùng Pi~4B Rev~1.5, Create~3, LiDAR 2D, OAK-D~\cite{tb4} và radio tích hợp \texttt{wlan0} (\texttt{phy0}, \texttt{brcmfmac}). Phiên bản hệ điều hành, phần mềm, DDS và topic được kiểm kê riêng vì khác nhau giữa robot.
+
+\noindent\textbf{\underline{Kiến trúc phần mềm agent phân tán}}\par
+Mỗi robot chạy agent ROS~2 \texttt{dpgr\_tb4} để lấy ảnh, pose, quản lý WFD/SD, truyền dữ liệu, quyết định hành vi và ghi log. Máy chủ phát cấu hình, hẹn giờ, thu log và quan sát qua Pi~5.
+
+Agent dùng \texttt{wpa\_supplicant} riêng, băng tần $5200\text{ MHz}$ với \texttt{channel\_hint}, IPv4 tĩnh trên \texttt{p2p-*} và xác minh thành viên bằng \texttt{AP-STA-CONNECTED} cùng ARP. WFD chở dữ liệu thử nghiệm; Ethernet phục vụ quan sát.
+
+\noindent\textbf{\underline{Trạm quan sát Pi 5 và liên kết Ethernet}}\par
+Pi~5 là Client của một GO, nhận ảnh và video rồi cung cấp cho máy chủ qua Ethernet. Đường có dây không thuộc topology WFD hoặc quyết định tái phân cụm. GO dùng \texttt{10.77.1.1}, Pi~5 dùng \texttt{10.77.1.100}; trình duyệt truy cập web của Pi~5 qua Ethernet.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=stealth, node distance=1.2cm,
+  dpgrbox/.style={draw,rounded corners,align=center,text width=2.3cm,minimum height=1.25cm,font=\footnotesize}]
+\node[dpgrbox] (group) {Robot cùng cụm\\GO và Client};
+\node[dpgrbox,right=of group] (pi) {Pi~5\\WFD Client và web};
+\node[dpgrbox,right=of pi] (host) {Máy chủ\\trình duyệt};
+\draw[->] (group) -- node[above,font=\scriptsize]{WFD} (pi);
+\draw[->] (pi) -- node[above,font=\scriptsize]{Ethernet} (host);
+\end{tikzpicture}
+\caption{Đường quan sát ảnh và video của một cụm WFD qua Pi~5.}
+\label{fig:tb4-pi5-observer}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/gateway.jpg}
+\caption{Trạm quan sát Pi5 - máy chủ.}
+\label{fig:tb4-pi5-station}
+\end{figure}
+
+Ảnh và video của Client đi qua GO tới Pi~5; GO gửi trực tiếp. Web chỉ cho chọn robot trong danh sách thành viên đã xác minh của nhóm Pi~5. Yêu cầu xem đi qua GO tới Client; video giữ frame mới nhất, ảnh chụp được lưu cùng nguồn và thời điểm. Khi nguồn chuyển hoặc rời nhóm, luồng dừng và nút chọn bị vô hiệu hóa.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1\textwidth]{figures/giaoDienWeb.png}
+\caption{Giao diện Trạm quan sát.}
+\label{fig:tb4-pi5-web}
+\end{figure}
+
+Pi~5 chiếm một suất Client và video dùng tài nguyên radio của GO. Robot được chọn xem trực tiếp tạm ngừng sinh nhu cầu ảnh ngẫu nhiên, nhưng vẫn cập nhật chuyển động và có thể đổi nhóm.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{figures/thucnghiem1.jpg}
+\caption{Kiểm tra hoạt động Trạm quan sát.}
+\label{fig:tb4-pi5-pilot}
+\end{figure}
+
+\noindent\textbf{\underline{Camera, điều hướng và hệ tọa độ}}\par
+Tại $r_j$, module \texttt{jobs} chụp frame OAK-D mới, nén JPEG và lưu cùng SHA-256. Mốc sẵn sàng $a_j$ và nhận đủ, kiểm hash $c_j$ dùng tính trễ theo~\eqref{eq:n5delay}; ACK về nguồn không thay $c_j$. Video dùng JPEG từ camera hoặc mã hóa lại theo cấu hình.
+
+Robot chọn waypoint trong vùng an toàn và dùng Nav2, LiDAR, nút dừng khẩn cấp để di chuyển. Vì odometry riêng $O_i$ có thể trôi~\cite{rep105}, pose được quy về hệ bản đồ chung $W$:
+\begin{equation}
+{}^{W}\!T_i(t)={}^{W}\!T_{O_i}(t)\,{}^{O_i}\!T_i(t),
+\end{equation}
+Trong đó ${}^{O_i}\!T_i(t)$ là pose odometry, ${}^{W}\!T_{O_i}(t)$ là biến đổi được định vị cập nhật. Agent dùng pose chung để dự báo; Hình~\ref{fig:tb4-experiment-arena}--\ref{fig:tb4-experiment-room} thể hiện vùng chạy và phòng thực nghiệm.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.74\textwidth,trim=15bp 120bp 10bp 95bp,clip]{figures/map_r1_arena_20261127.png}
+\caption{Bản đồ \texttt{map\_r1} của khu vực thực nghiệm và giới hạn di chuyển.}
+\label{fig:tb4-experiment-arena}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1\textwidth]{figures/khuVucThucNghiem.png}
+\caption{Khu vực thực nghiệm.}
+\label{fig:tb4-experiment-room}
+\end{figure}
+
+\subsection{Kịch bản thực nghiệm}
+Phiên chính có hai GO ban đầu R1, R2; R3, R4 thuộc R1; R5 và Pi~5 thuộc R2. Sau khi kiểm thành viên, pose và dừng khẩn cấp, năm robot di chuyển theo waypoint ngẫu nhiên trong Hình~\ref{fig:tb4-experiment-arena}. Mỗi robot cập nhật vị trí, nhu cầu cho GO; hai luồng DPGR chạy đồng thời. Chỉ nhánh bật và có log mới được ghi đã kiểm chứng.
+
+Nhu cầu chính là frame camera mới gửi giữa R1--R5 theo lịch ngẫu nhiên, tối đa một nhu cầu mở mỗi nguồn. Thành công đòi đích nhận đủ và kiểm hash; tập số liệu gồm cả nhu cầu nội và khác nhóm. Nhu cầu khác nhóm có thể \texttt{HOLD} nếu chưa đủ điều kiện chuyển. Pi~5 không là đích của nhu cầu chính.
+
+Robot cùng nhóm Pi~5 định kỳ gửi ảnh quan sát; web có thể yêu cầu video từ một robot cùng nhóm cho tới khi hủy chọn hoặc robot rời/chuyển nhóm. Nguồn video tạm dừng sinh nhu cầu ảnh ngẫu nhiên nhưng vẫn di chuyển và chịu tái cấu hình. Ảnh, video có nhãn và mã phiên riêng, không tính vào chỉ tiêu nhu cầu robot--robot.
+
+Bảng~\ref{tab:tb4-integrated-settings} ghi cấu hình khóa trong \texttt{manifest} trước phiên.
+
+\begin{table}[!htbp]
+\centering
+\caption{Cấu hình phiên thực nghiệm tích hợp năm robot và Pi~5.}
+\label{tab:tb4-integrated-settings}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}p{0.39\textwidth}X@{}}
+\toprule
+Tham số & Giá trị hoặc quy tắc cấu hình \\
+\midrule
+Thành phần, nhóm ban đầu & R1, R2 là GO; R3, R4 thuộc R1; R5 và Pi~5 thuộc R2 \\
+Số radio WFD và kênh & Một radio/robot; $5200\,\mathrm{MHz}$; SD trực tiếp một chặng giữa các GO \\
+Thời lượng phiên & $900\,\mathrm{s}$ (15 phút) \\
+Vùng chạy & Vùng quy định trên bản đồ \texttt{map\_r1} \\
+Tốc độ tuyến tính tối đa & $0{,}2\,\mathrm{m/s}$, theo giới hạn vùng chạy và hồ sơ Nav2 của từng robot \\
+Bước waypoint; nghỉ giữa các bước & $0{,}3$--$1{,}0\,\mathrm{m}$; nghỉ $5\,\mathrm{s}$ \\
+Nhu cầu robot--robot & Khoảng phát sinh phân bố mũ, kỳ vọng $45\,\mathrm{s}$/robot \\
+Thời gian hiệu lực nhu cầu & $180\,\mathrm{s}$; báo cáo riêng điều kiện giao đúng mốc phân tích nếu áp dụng \\
+Ảnh của nhu cầu chính & Một frame camera mới; JPEG\\
+Ảnh quan sát gửi Pi~5 & Mỗi robot cùng nhóm gửi sau khoảng ngẫu nhiên $9$--$18\,\mathrm{s}$ \\
+Video theo yêu cầu & Chỉ từ robot được chọn và còn cùng nhóm Pi~5 \\
+Trạng thái nhóm & Chu kỳ thông báo $5\,\mathrm{s}$; lưu sự kiện gia nhập, rời và chuyển nhóm \\
+Hệ tọa độ và định vị & \texttt{map\_r1}, AMCL và odometry; lưu pose theo từng robot \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Phiên kiểm chứng duy trì nhóm, quyết định DPGR, giao ảnh đúng đích và quan sát khi robot di chuyển.
+
+\subsection{Thu thập log phân tán, kiểm toán toàn vẹn và giới hạn thực nghiệm}
+\noindent\textbf{\underline{Nhật ký và kiểm toán sau phiên}}\par
+Mỗi robot ghi \texttt{run\_id}, \texttt{robot\_id}, nhu cầu và kết quả nhận, hàng đợi, SD, quyết định, thành viên, vai trò, epoch, pose và sự kiện an toàn. Đồng hồ đơn điệu đo trễ cục bộ; UTC và sai lệch đồng hồ ghép sự kiện liên robot. \texttt{Manifest} chứa hash mã, cấu hình, bản đồ và cờ tính năng.
+
+Pi~5 lưu ảnh quan sát kèm nguồn, thời điểm, kích thước và hash; video chỉ giữ frame mới nhất nhưng ghi metadata từng frame. Log ghi nguồn được chọn, thành viên cùng nhóm và lúc luồng bắt đầu/dừng. Bản ghi mang nhãn \texttt{job}, \texttt{photo}, \texttt{live}; chỉ \texttt{job} robot--robot vào chỉ tiêu chính.
+
+Sau phiên, log gốc được sao và giữ nguyên để kiểm hash, sự kiện trùng/mất và giao dịch hai GO. Nhu cầu hoàn tất khi đích nhận đủ và kiểm hash; ACK về nguồn hoặc biên nhận ở Client mang tin không thay thế kết quả này. Mất nhóm ngoài ý muốn và phục hồi được ghi riêng; chỉ nhánh có log đầu--cuối mới được xác minh.
+
+\noindent\textbf{\underline{Chỉ tiêu và cách biểu diễn kết quả}}\par
+Tập \texttt{job} cho DDR, TDR, MDL, ARDT (Mục~\ref{sec:sim-evaluation-setup}), tách nhu cầu nội/ngoại nhóm. Biểu đồ thời gian thể hiện nhu cầu, trạng thái nhóm, robot mất nhóm, chuyển nhóm và khoảng xem trực tiếp để đối chiếu biến động.
+
+Với \texttt{photo}, báo cáo tốc độ hữu ích (bit nhận đủ chia thời gian gửi--nhận), kích thước, trễ chụp--nhận và vai nguồn. Với \texttt{live}, FPS là số frame Pi~5 nhận trong $[t-\Delta,t)$ chia $\Delta$; biểu đồ giữ cả cửa sổ không nhận frame khi luồng còn bật, đánh dấu lúc hủy chọn hoặc rời nhóm. FPS tại Pi~5 khác tốc độ hiển thị trên trình duyệt.
+
+Python phát lại từ log đã kiểm toán vị trí, vai trò, liên kết, nhu cầu, giao dịch và luồng quan sát. Đường Pi~5--máy chủ được vẽ là Ethernet; phiên thiếu dữ liệu hoặc lệch đồng hồ được gắn cờ.
+
+\subsection{Kết quả thực nghiệm và nhận xét}
+\noindent\emph{(Phần số liệu kết quả thực nghiệm trên hệ thống năm TurtleBot~4, phân tích log đa robot, đối chiếu với mô phỏng và nhận xét chi tiết sẽ được bổ sung sau khi hoàn tất thử nghiệm chính thức.)}

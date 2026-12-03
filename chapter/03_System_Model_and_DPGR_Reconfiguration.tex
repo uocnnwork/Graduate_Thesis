@@ -1,0 +1,344 @@
+\chapter[Mô hình hệ thống và cơ chế tái cấu hình phân tán DPGR]{Mô hình hệ thống và\NoCaseChange{\\} cơ chế tái cấu hình phân tán DPGR}\label{ch:dpgr}
+Chương này xây dựng mô hình cho mạng robot Wi-Fi Direct một radio, sau đó trình bày cách DPGR dùng thông tin cục bộ để phục vụ nhu cầu dữ liệu và duy trì vùng phủ. Xét ví dụ robot nguồn $R$ thuộc nhóm của GO $A$ và đích $X$ thuộc nhóm của GO $B$; chỉ số $i$ chỉ một robot bất kỳ, $g$ chỉ một GO và $j$ chỉ một nhu cầu truyền dữ liệu.
+
+\section{Robot, nhóm và thời gian}
+Xét tập robot $\mathcal V=\{1,\ldots,N\}$ hoạt động trong miền phẳng. Robot $i$ có vị trí $\mathbf p_i(t)$, vận tốc $\mathbf v_i(t)$, điều kiện đủ năng lực làm GO $\mathrm{cap}_i^{\mathrm{GO}}\in\{0,1\}$ và mức tài nguyên quy ước $u_i$ dùng để so sánh khi có nhiều robot có thể làm GO. Vai trò được biểu diễn bởi
+\begin{equation}
+\rho_i(t)\in\{\mathrm{GO},\mathrm{CLIENT},\mathrm{TRANSITION},\mathrm{PARTITIONED}\}.
+\end{equation}
+TRANSITION chỉ giai đoạn robot đã rời nhóm cũ và đang gia nhập nhóm mới; khi còn thương lượng nhưng vẫn kết nối với nhóm cũ, robot vẫn là CLIENT. PARTITIONED biểu diễn robot chưa có nhóm phục vụ được xác minh, chẳng hạn khi gia nhập hoặc phục hồi thất bại. Đặt $\mathcal G(t)=\{i\in\mathcal V:\rho_i(t)=\mathrm{GO}\}$. Với một GO $g\in\mathcal G(t)$, tập nhóm $\mathcal C_g(t)$ chứa chính $g$ và các Client đã được xác minh. Sức chứa $K_g$ được đếm theo cùng quy ước đó. Ánh xạ $g_i(t)$ trả về GO hiện tại của $i$ tại thời điểm $t$, hoặc $\varnothing$ khi robot chưa thuộc nhóm nào đã được xác minh.
+
+Ràng buộc thành viên ổn định là
+\begin{equation}\label{eq:membership}
+\sum_{g\in\mathcal G(t)}x_{ig}(t)\leq 1,\qquad
+|\mathcal C_g(t)|\leq K_g,
+\end{equation}
+trong đó $x_{ig}(t)=1$ khi $i$ là thành viên đã xác minh của $g$ tại $t$; quy ước $x_{gg}(t)=1$ đối với GO đang hoạt động và $g_g(t)=g$. Ký hiệu $g_i(t)=\varnothing$ nghĩa là robot chưa có GO được xác minh. Trong giao dịch, trạng thái giữ chỗ và chờ xác minh được lưu riêng; không cộng một chỗ được giữ trước (reservation) thành một thành viên ổn định thứ hai.
+
+\section{Đồ thị điều khiển và đồ thị dữ liệu}
+Gọi $\mathcal E_{\mathrm{rf}}(t)$ là các cặp liên lạc vô tuyến khả dụng. Mô hình đơn giản dùng
+\begin{equation}\label{eq:range}
+(i,k)\in\mathcal E_{\mathrm{rf}}(t)\Rightarrow
+\|\mathbf p_i(t)-\mathbf p_k(t)\|\leq R.
+\end{equation}
+Gói có thể mất do tranh chấp hoặc thời điểm gửi. Bán kính $R$ được dùng thống nhất cho control và data. Đồ thị $\mathcal H_c=(\mathcal G,\mathcal E_c)$ biểu diễn các GO đã trao đổi được điều khiển. Đồ thị dữ liệu nhu cầu chỉ chứa cạnh GO-Client của cùng nhóm:
+\begin{equation}
+\mathcal E_d(t)=\bigcup_{g\in\mathcal G(t)}\bigcup_{i\in\mathcal C_g(t)\setminus\{g\}}
+\{(i,g),(g,i)\}.
+\end{equation}
+Một cặp Client cùng nhóm sử dụng hai chặng qua GO. Quy tắc này không yêu cầu hai Client nằm trong vùng phủ trực tiếp của nhau. Không tồn tại cạnh dữ liệu liên nhóm tức thời $A\rightarrow B$; SD giữa hai GO chỉ mang thông tin điều khiển. Phương án chuyển dữ liệu giữa hai nhóm được giải thích ở Mục~\ref{sec:dpgr-demand}.
+
+\section{Mô hình nhu cầu truyền và chuyển động}
+Nhu cầu $j$ được biểu diễn bởi
+\begin{equation}\label{eq:job}
+j=(s_j,d_j,r_j,q_j,e_j,b_j,w_j),\quad r_j<q_j\leq e_j,\quad b_j>0.
+\end{equation}
+$s_j,d_j$ lần lượt là nguồn và đích; $r_j$ là thời điểm sinh nhu cầu, $q_j$ là mốc mong muốn giao đúng hạn, còn $e_j$ là thời điểm nhu cầu hết hiệu lực cứng. $b_j$ là số byte hữu ích và $w_j$ là mức ưu tiên. Ký hiệu $c_j$ là thời điểm đích nhận đủ và kiểm tra dữ liệu; đặt $c_j=\varnothing$ nếu không nhận đủ. Bộ chọn hành vi và điều kiện còn đủ thời gian chuyển nhóm sử dụng $e_j$; qua $q_j$ nhưng chưa tới $e_j$, nhu cầu vẫn được phục vụ và có thể đóng góp vào DDR, song không được tính vào TDR. Nếu gói đã phát trước $e_j$ nhưng tới đích sau mốc này, nhật ký đích vẫn ghi thời điểm nhận thực tế; DDR theo định nghĩa ở Chương~\ref{ch:evaluation} đếm lần nhận đó, còn bộ chọn không khởi tạo phục vụ mới cho nhu cầu đã hết hiệu lực. Tại thời điểm $r_j$, chỉ nguồn được cấp nhu cầu. GO học nhu cầu sau khi nhận digest (bản tóm tắt thông tin nhu cầu, không chứa dữ liệu cần gửi) của nguồn, hoặc trực tiếp từ ứng dụng cục bộ nếu chính GO là nguồn.
+
+Chỉ thị nguồn và đích đang cùng nhóm để phục vụ trực tiếp là
+\begin{equation}\label{eq:samegroup}
+\chi_j(t)=\mathbf 1\{g_{s_j}(t)=g_{d_j}(t)\ne\varnothing\}.
+\end{equation}
+Điều kiện $\chi_j(t)=1$ cho phép phục vụ nội cụm tại $t$. Đặt $z_j=1$ khi đích đã nhận đủ dữ liệu, và $z_j=0$ trong các trường hợp còn lại. Khi $d_j$ chính là GO đích, định nghĩa vẫn có hiệu lực vì GO thuộc nhóm của nó.
+
+Song song với nhu cầu dữ liệu, robot $i$ tự sinh vị trí đích di chuyển $\mathbf p_i^{\mathrm{goal}}$ trong miền thực nghiệm và lựa chọn vận tốc có giới hạn. Bản tin trạng thái mang vị trí, vận tốc hiện tại và ý định đang có hiệu lực. Mô hình đơn giản có
+\begin{equation}
+\|\mathbf v_i(t)\|\leq v_{\max},\qquad
+\|\mathbf v_i(t+\Delta t)-\mathbf v_i(t)\|\leq a_{\max}\Delta t.
+\end{equation}
+
+\section{Quan sát cục bộ và dự báo khả năng liên kết}
+Ký hiệu $\mathcal O_g(t)$ là tập quan sát cục bộ của GO $g$ tại thời điểm $t$: trạng thái bản thân, danh sách thành viên và các bản tin \texttt{STATUS}, \texttt{DEMAND}, \texttt{HELLO} đã nhận hợp lệ. Không bao gồm trạng thái thật của các robot khác hay thông tin tương lai từ bộ mô phỏng.
+Một báo cáo được dùng khi tuổi thông tin không vượt $T_s$ và epoch phù hợp. Roster từ GO khác có thể lỗi thời; GO nguồn dùng nó để chọn nhóm đích cần hỏi, còn GO đích kiểm tra lại khi xét tiếp nhận (admission).
+
+Với $T_{\mathrm{pred}}>0$ là khoảng dự báo và dấu mũ biểu thị giá trị suy ra từ báo cáo còn hạn, dự báo tuyến tính cho robot có vận tốc quan sát được là
+\begin{equation}\label{eq:predict}
+\widehat{\mathbf p}_i(t+T_{\mathrm{pred}})=\widehat{\mathbf p}_i(t)+T_{\mathrm{pred}}\widehat{\mathbf v}_i(t).
+\end{equation}
+Trong nhánh chuyển sang GO lân cận hiện tại, mã sử dụng vị trí GO đích từ cache và coi vị trí đó cố định trong phép dự báo ngắn hạn:
+\begin{equation}\label{eq:targetprediction}
+\widehat d_{iB}(t+T_{\mathrm{pred}})=\|\widehat{\mathbf p}_i(t)+T_{\mathrm{pred}}\widehat{\mathbf v}_i(t)-\widehat{\mathbf p}_B(t)\|.
+\end{equation}
+Với kiểm tra giữa các Client trong cùng roster, mô hình có thể dùng vận tốc của cả hai phía.
+
+Đặt $d_{iB}(t)=\|\widehat{\mathbf p}_i(t)-\widehat{\mathbf p}_B(t)\|$. Điều kiện ứng viên chuyển dùng đồng thời khoảng cách hiện tại ước lượng và dự báo:
+\begin{equation}\label{eq:reachguard}
+d_{iB}(t)<R-m-\varepsilon_p,\qquad
+\widehat d_{iB}(t+T_{\mathrm{pred}})<R-m-\varepsilon_p.
+\end{equation}
+$m$ là biên thiết kế, $\varepsilon_p$ là biên sai số cấu hình. Điều kiện này không phải xác suất association bằng một mà chỉ đảm bảo tỷ lệ thành công cao hơn. Độ tươi thông tin và chuyển động ngoài mô hình vẫn tạo rủi ro.
+
+\section{Mục tiêu và phạm vi tối ưu}
+DPGR hướng tới giao được nhiều nhu cầu tại đích, giảm thời gian cô lập và chi phí tái cấu hình. Các đại lượng này được đánh giá riêng bằng DDR, TDR, MDL, ARDT và thống kê điều khiển ở Chương~\ref{ch:evaluation}. Thuật toán không giải một hàm mục tiêu toàn cục có trọng số cố định: mỗi GO lọc điều kiện an toàn rồi chọn hành vi từ quan sát $\mathcal O_g(t)$ theo chính sách ở các mục tiếp theo.
+
+\begin{table}[htbp]\centering\small
+\caption{Các ký hiệu chính của mô hình.}\label{tab:model-notation}
+\begin{tabularx}{\textwidth}{p{0.31\textwidth}X}
+\toprule Ký hiệu & Ý nghĩa\\\midrule
+$\mathcal V,\mathcal G(t),\mathcal C_g(t)$ & Tập robot, tập GO, nhóm do GO $g$ quản lý.\\
+$\mathbf p_i(t),\mathbf v_i(t),\mathbf p_i^{\mathrm{goal}}$ & Vị trí, vận tốc và đích di chuyển của robot $i$.\\
+$g_i(t),x_{ig}(t)$ & GO phục vụ robot $i$; chỉ thị thành viên đã xác minh.\\
+$R,K_g$ & Bán kính phủ danh định và sức chứa nhóm $g$.\\
+$s_j,d_j,b_j,w_j$ & Nguồn, đích, số byte và mức ưu tiên của nhu cầu $j$.\\
+$r_j,q_j,e_j,c_j$ & Thời điểm sinh, mốc đúng hạn, hết hiệu lực và nhận đủ dữ liệu.\\
+$T_{\mathrm{pred}},\widehat{\mathbf p}_i$ & Khoảng dự báo và vị trí suy ra từ báo cáo còn hạn.\\
+$z_j$ & Chỉ thị đích đã nhận đủ dữ liệu.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Các hành vi tái cấu hình}
+\begin{table}[htbp]\centering\small
+\caption{Ý nghĩa các hành vi của DPGR.}\label{tab:actions}
+\begin{tabularx}{\textwidth}{lX}
+\toprule Hành vi & Ý nghĩa\\\midrule
+KEEP/HOLD & Giữ cấu trúc do chưa có lợi ích hoặc chưa đủ điều kiện; phải đi cùng nguyên nhân.\\
+REASSIGN & Chuyển một Client sang GO hiện hữu.\\
+PROMOTE & Chọn Client tạo GO mới và chuyển các follower phù hợp từng bước.\\
+MERGE & Gộp 2 nhóm bằng cách chuyển thành viên của một nhóm vào nhóm khác, sau đó GO nguồn hạ vai.\\
+RECOVER & Robot mất nhóm quét GO, xin gia nhập và xác minh lại.\\
+\bottomrule
+\end{tabularx}\end{table}
+Một GO chỉ giữ một giao dịch tái cấu hình chủ động tại một thời điểm trong engine hiện tại. Các GO khác có thể thực hiện độc lập. Reservation, route pin và khóa ứng viên hạn chế xung đột tài nguyên nhưng không tạo một bộ tối ưu toàn cục.
+
+\section{Kiến trúc phân tán và hai luồng hoạt động song song}
+\label{sec:dpgr-arch}
+
+\subsection{Kiến trúc nút và chu trình điều phối}
+Mỗi robot gồm bộ sinh nhu cầu, bộ quan sát chuyển động, hàng đợi ứng dụng, bộ nhớ thông tin lân cận và máy trạng thái giao thức. Robot đóng vai trò GO đảm nhiệm thêm chức năng xét hành vi, tiếp nhận thành viên và điều phối giao dịch chuyển nhóm. Hệ thống không có tiến trình trung tâm quyết định cấu trúc nhóm cho toàn mạng.
+
+Chu trình hoạt động của DPGR gồm năm công việc liên hoàn: (i) cập nhật quan sát cục bộ; (ii) truyền và nhận thông tin trạng thái có thời hạn; (iii) phát sinh ứng viên hành vi từ hai luồng quyết định; (iv) thương lượng giao dịch, đợi điều kiện tách an toàn rồi chuyển kết nối theo quy trình ở Mục~\ref{sec:wfd-handshake}; và (v) xác minh ứng dụng, ghi log hoặc khôi phục khi thất bại. Dữ liệu ứng dụng tiếp tục được phục vụ trong suốt thời gian thành viên hợp lệ và chưa bước vào pha tạm dừng trước cutover; việc tái cấu hình không đòi hỏi toàn mạng phải ngừng truyền dữ liệu.
+
+Trong giao dịch chuyển nhóm, \emph{lease} (thời hạn giữ chỗ) là khoảng thời gian GO đích cam kết dành một suất thành viên cho robot dự kiến gia nhập. Cam kết tự hết hiệu lực khi quá hạn hoặc khi nhóm đích đổi epoch; nó không chứng minh robot đã kết nối thành công.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=0.6cm, every node/.style={font=\small},
+box/.style={draw,rounded corners,text width=10.6cm,align=center,inner sep=6pt}]
+\node[box] (obs) {Quan sát bản thân; nhận \texttt{STATUS}, \texttt{DEMAND}, \texttt{HELLO} và cập nhật cache};
+\node[box,below=of obs] (trigger) {Kích hoạt song song: luồng nhu cầu mới hoặc chu kỳ xét vùng phủ};
+\node[box,below=of trigger] (decision) {Lọc điều kiện cứng; trọng tài hai luồng; chấm điểm hành vi};
+\node[box,below=of decision] (admit) {Thương lượng admission có lease; chuẩn bị thông tin WFD};
+\node[box,below=of admit] (move) {Kiểm lại trước tách; cấp permit; rời nhóm cũ; tái kết nối và \texttt{APP\_VERIFY}};
+\node[box,below=of move] (done) {Thành công: cập nhật thành viên; lỗi: \texttt{HOLD}, rollback hoặc quét khôi phục};
+\draw[->] (obs)--(trigger);\draw[->] (trigger)--(decision);
+\draw[->] (decision)--(admit);\draw[->] (admit)--(move);\draw[->] (move)--(done);
+\end{tikzpicture}
+\caption{Chu trình điều phối của DPGR.}\label{fig:flow}
+\end{figure}
+
+\subsection{Hai luồng quyết định song song và cơ chế trọng tài}
+DPGR vận hành đồng thời hai luồng phát sinh ứng viên tái cấu hình trên cùng bộ nhớ quan sát cục bộ và máy trạng thái của GO:
+\begin{itemize}
+\item \textbf{Luồng phục vụ nhu cầu truyền dữ liệu:} được kích hoạt theo sự kiện khi GO nhận một digest \texttt{DEMAND} mới hợp lệ từ robot nguồn trong nhóm. Luồng này có mức ưu tiên lần lượt trong các trường hợp hai đầu đã cùng nhóm, chuyển Client nguồn sang nhóm đích, chuyển Client đích sang nhóm nguồn, hoặc giao dữ liệu qua một Client cùng nhóm nguồn làm người mang tin rồi chuyển nhóm. Các trường hợp không khả thi được giữ \texttt{HOLD} và xét lại trước khi nhu cầu hết hiệu lực cứng.
+\item \textbf{Luồng tối ưu vùng phủ định kỳ:} được kích hoạt với chu kỳ $T_{\mathrm{cov}}$ \emph{ngay cả khi mạng vẫn đang có nhu cầu truyền dữ liệu}. Dựa trên \texttt{STATUS}, vị trí và vận tốc dự báo ngắn hạn, luồng này phát hiện Client di chuyển ra sát biên vùng phủ, cụm có mật độ phân bố bất lợi hoặc GO dư thừa không có thành viên để đề xuất \texttt{REASSIGN}, \texttt{PROMOTE} hay \texttt{MERGE}.
+\end{itemize}
+
+Về quy tắc trọng tài trên kiến trúc một radio, các GO độc lập ở xa nhau có thể xét và thực thi quyết định song song, nhưng tại mỗi GO và mỗi robot chuyển chỉ được tiến hành tối đa một giao dịch thay đổi thành viên tại một thời điểm. Khi hai luồng đồng thời đề xuất hành vi xung đột trên cùng tài nguyên, trọng tài áp dụng hai nguyên tắc tuần tự hóa:
+\begin{enumerate}
+\item \emph{Ưu tiên phục vụ nhu cầu đúng hạn:} ứng viên xuất phát từ luồng nhu cầu khả thi và có lợi ích dương được ưu tiên thực hiện so với hành vi chỉ thuần túy cải thiện vùng phủ, trừ trường hợp hành vi gộp nhóm đang xét cũng đồng thời giải quyết trực tiếp nhu cầu liên cụm. Đề xuất vùng phủ bị hoãn được ghi nhận lý do tranh chấp và xét lại ở chu kỳ kế tiếp mà không bị vô hiệu hóa toàn mạng.
+\item \emph{Không khóa chéo khi nhu cầu đang \texttt{HOLD}:} nếu một nhu cầu tạm thời chưa thể phục vụ (chẳng hạn thiếu đường tiếp nhận tại đích) và đang ở trạng thái \texttt{HOLD}, luồng vùng phủ vẫn được phép đề xuất tái cấu hình an toàn để cải thiện kết nối và tạo cơ hội phục vụ ở các chu kỳ sau, miễn là không làm gián đoạn trái phép các giao dịch hoặc phiên truyền ảnh đang giữ khóa tài nguyên.
+\end{enumerate}
+
+\section{Định danh và trao đổi trạng thái}
+\subsection{Định danh và thông tin công bố}
+Robot ID được cấp duy nhất khi khởi tạo và giữ nguyên qua mọi lần đổi vai trò. Địa chỉ IP hoặc MAC giao diện có thể thay đổi theo từng phiên nhóm nên không được dùng thay Robot ID ở tầng ứng dụng. Một nhóm được phân biệt bằng cặp $(g,e_g)$; một đề xuất gắn với GO nguồn, epoch nguồn và số đề xuất $\pi$; mỗi lần chuyển Client có thêm epoch chuyển $m_i$. Các trường này cho phép loại bỏ thông điệp thuộc phiên cũ.
+
+Trong mô phỏng, hệ thống dùng ID số và phần đầu bản tin theo từng họ gói; khi triển khai dài hạn trên phần cứng có khởi động lại, mỗi phiên khởi chạy cần gắn thêm định danh \texttt{boot\_id}/\texttt{session\_id} để việc tái sử dụng số thứ tự không gây nhầm lẫn.
+
+Client gửi \texttt{STATUS} về GO đang phục vụ, bao gồm vị trí, vận tốc, mục tiêu di chuyển, thời điểm sẵn sàng, khả năng làm GO, sức chứa hỗ trợ, mức tài nguyên quy ước, trạng thái phiên truyền nội cụm còn dang dở, lịch gửi kế tiếp và phần nhu cầu chưa được đáp ứng. Bản tin \texttt{DEMAND} mang nguồn, đích, kích thước còn quan tâm, thời điểm hết hiệu lực cứng $e_j$, mức ưu tiên và thời hạn hiệu lực của digest. Mốc đánh giá giao đúng hạn $q_j$ là tham số phân tích riêng, không thay thế $e_j$ trong chính sách. GO công bố \texttt{HELLO} chứa định danh, epoch, vị trí, sức chứa và danh sách thành viên.
+
+Khi robot $R$ cần gửi dữ liệu cho $X$, GO nguồn $A$ tra cứu roster đã nhận để xác định GO $B$ đang phục vụ $X$. Kết quả tra cứu chỉ dùng để chọn đích thương lượng chứ không đọc trạng thái thật từ môi trường mô phỏng; nếu bản ghi đã lỗi thời, bước admission tại $B$ sẽ từ chối giao dịch.
+
+\subsection{Kênh điều khiển liên GO và phần mở rộng chuyển tiếp}
+Các GO phát hiện láng giềng trực tiếp qua bản tin \texttt{HELLO} nhận được trên kênh SD. Chương trình mô phỏng chính và phạm vi triển khai phần cứng của khóa luận đều chỉ dùng trao đổi SD trực tiếp một chặng giữa hai GO; SD chỉ mang điều khiển, không mang dữ liệu nhu cầu. Vì vậy một nhu cầu cần thương lượng giữa hai nhóm mà hai GO không có liên kết SD trực tiếp sẽ bị giữ \texttt{HOLD} cho đến khi xuất hiện cơ hội kết nối phù hợp.
+
+\section{Chính sách lựa chọn hành vi theo nhu cầu và vùng phủ}\label{sec:dpgr-demand}
+\subsection{Ứng viên phục vụ nhu cầu liên cụm trong cấu hình hiện hành}
+Khi $s_j\in\mathcal C_A$ và $d_j\in\mathcal C_B$, GO $A$ dùng snapshot có hạn của $B$ để tạo ba loại ứng viên có thứ tự ưu tiên: (2) Client nguồn chuyển tới $B$; (3) Client đích chuyển tới $A$; (4) một Client rảnh của $A$ nhận dữ liệu từ nguồn, mang theo khi chuyển tới $B$ rồi giao cho đích. Trường hợp một đầu là GO loại bỏ ứng viên yêu cầu GO đó đóng vai Client chuyển nhóm. Phương án (4) cần hai lần truyền dữ liệu nội cụm và bộ nhớ mang tin đủ lớn; dữ liệu nhu cầu không đi qua kênh SD. GO chỉ đưa các phương án khả thi vào một \texttt{TRANSFER\_REQUEST}; GO đích xác nhận hoặc từ chối bằng \texttt{TRANSFER\_RESPONSE} của cùng giao dịch SD. Bộ chọn sắp xếp theo loại phương án, thời điểm giao dự kiến và chi phí gián đoạn, rồi ràng buộc bởi lease và tính mới của snapshot.
+
+Gọi $a\in\{2,3,4\}$ là loại phương án vừa nêu và $m_a$ là số lần chuyển giao trọn bản dữ liệu ở tầng ứng dụng: $m_2=m_3=1$ khi chuyển nguồn hoặc đích, $m_4=2$ khi dùng Client mang tin. Mỗi lần chuyển giao có thể đi qua GO trung gian trong cùng nhóm nên $m_a$ không phải số chặng vô tuyến. Ước lượng thời điểm giao bảo thủ là
+\begin{equation}\label{eq:u2-completion}
+\widehat c_{ja}^{\mathrm{cons}}=t+2T_{\mathrm{SD}}+T_g+T_{\mathrm{join},p90}
++m_a\left(\frac{8b_j}{G}+T_{\mathrm{data},0}\right),\qquad
+\widehat c_{ja}^{\mathrm{cons}}<e_j.
+\end{equation}
+Ở đây $T_{\mathrm{SD}}$ là trễ SD một chiều, $T_g$ là guard đồng hồ, $G$ là goodput tính bằng kilobit/giây khi thời gian ở vế phải tính bằng mili-giây, còn $T_{\mathrm{data},0}$ là phần chi phí truyền cố định quy ước. $T_{\mathrm{join},p90}$ ký hiệu phân vị 90\% của thời gian từ lúc tách nhóm cũ đến khi được ghi nhận là thành viên nhóm mới: nếu đủ mẫu đo, khoảng 90\% lượt gia nhập sẽ không lâu hơn mốc này. Phép kiểm ở~\eqref{eq:u2-completion} sử dụng \emph{hết hiệu lực cứng} $e_j$, không sử dụng mốc TDR $q_j$. Do đó một phương án dự kiến giao sau $q_j$ vẫn có thể được chọn nếu còn khả thi trước $e_j$. Giá trị dùng cho $T_{\mathrm{data},0}$ và nguồn tham số được công bố ở Chương~\ref{ch:evaluation}.
+
+Khả năng phủ được kiểm tra trên vị trí hiện tại và dự báo tới thời điểm gia nhập. Mô hình tăng biên không chắc chắn theo tuổi snapshot và thời gian dự báo; ứng viên chỉ hợp lệ khi khoảng cách dự báo cộng biên sai số nhỏ hơn $R-m$. Đặt $\kappa_p$ là tốc độ tăng sai số và $m_{\mathrm{motion}}$ là mức tăng khoảng cách cho phép khi ý định di chuyển vẫn thuận lợi. Nếu thời gian, khả năng phủ, dung lượng, trạng thái bận hoặc tính mới của snapshot không đạt, ứng viên bị loại và nhu cầu tiếp tục \texttt{HOLD}.
+
+\subsection{Chuyển quyền giữ dữ liệu ở nhánh Client mang tin}
+Ở phương án (4), $k$ là Client cùng nhóm nguồn, có đủ dung lượng và không giữ giao dịch xung đột. Nguồn trước tiên gửi bản dữ liệu cho $k$ qua đường nội cụm và chỉ công nhận $k$ là người giữ hộ sau khi $k$ nhận đủ, kiểm mã băm, xác nhận đủ dung lượng và trả xác nhận chặng giữ hộ. Xác nhận này không đồng nghĩa đích đã nhận; chỉ khi $d_j$ nhận đủ và kiểm tra nội dung mới đặt $z_j=1$. GO nguồn mới cho phép $k$ rời nhóm khi ledger liên quan đã rỗng và GO đích đã giữ chỗ hợp lệ. Sau \texttt{APP\_VERIFY}, $k$ gửi bản đã lưu cho đích; dấu thời gian hoàn tất $c_j$ là lúc đích nhận đủ và xác minh nội dung, không phải lúc $k$ nhận quyền giữ hộ hoặc lúc GO nhận \texttt{POST\_VERIFY}. ACK liên GO sau giao, nếu có, chỉ hỗ trợ dọn trạng thái; có thể đối chiếu log hậu nghiệm để xác định thành công mà không đặt ACK này trên đường thời gian giao nhu cầu.
+
+\begin{algorithm}[htbp]
+\caption{Xét nhu cầu liên cụm tại GO nguồn}\label{alg:relay-choice}
+\begin{algorithmic}[1]
+\Require Nhu cầu $j$, roster và snapshot còn hạn, ngân sách tới $e_j$
+\If{$g_{s_j}=g_{d_j}\ne\varnothing$}\State Truyền dữ liệu nội cụm; \Return\EndIf
+\For{$k\in(\text{nguồn},\text{đích},\text{Client mang tin hợp lệ})$ theo thứ tự}
+\State Loại phương án yêu cầu GO đóng vai Client hoặc không đủ bộ nhớ, phủ, sức chứa, thời gian
+\If{phương án còn khả thi và GO đích chấp nhận reservation có lease}
+\State Nếu $k$ mang tin: chuyển quyền giữ dữ liệu, kiểm mã băm và xác nhận chặng đầu
+\State Chờ thời điểm rảnh; $k$ được tách và gia nhập nhóm đích; xác minh ứng dụng
+\State Truyền dữ liệu tới $d_j$; thành công khi đích nhận đủ; \Return
+\EndIf
+\EndFor
+\State Giữ \texttt{HOLD} và xét lại trước $e_j$
+\end{algorithmic}
+\end{algorithm}
+
+Mọi ứng viên hành vi phải có \texttt{STATUS} còn mới và đã qua thời gian ổn định. Với quyết định đổi vai GO, GO tạm không xét lại hành vi trước một mốc thời gian định trước, nhằm tránh thử lặp ngay sau lỗi. Nhóm đích phải có thông tin mới, còn sức chứa và thỏa điều kiện khoảng cách hiện tại lẫn dự báo~\eqref{eq:reachguard}. Khi đề xuất thăng vai GO, robot ứng viên phải công bố năng lực làm GO, mức tài nguyên đạt ngưỡng cấu hình. Không một giá trị điểm nào được phép vượt qua các ràng buộc cứng này.
+
+\subsection{Điểm chuyển thành viên}
+Đặt $f_i$ là chỉ số thiếu hụt do nhu cầu chưa được đáp ứng của robot $i$, $E_i$ là chỉ thị gần rìa hoặc dự báo rời vùng, và $F_i$ là chỉ thị dự báo rời vùng phủ. Điểm tối ưu vùng phủ của nhánh \texttt{REASSIGN} được tính theo
+\begin{align}\label{eq:reassign}
+U_R(i,B)={}&\theta_R[d_{iA}-d_{iB}]_++\theta_f f_i-\theta_{R0}\nonumber\\
+&-\theta_{\varepsilon R}\varepsilon_p+\theta_E E_i+\theta_F F_i.
+\end{align}
+Trong cấu hình \emph{hai luồng tách biệt} đang đánh giá, \texttt{REASSIGN} có thể phục vụ nhu cầu truyền liên cụm hoặc cải thiện vùng phủ. Luồng nhu cầu xét chuyển Client nguồn hoặc Client đích để hai đầu nhu cầu vào cùng nhóm, theo điều kiện khả thi và thời hạn $e_j$ đã nêu ở trên; luồng vùng phủ dùng điểm $U_R$ và không cộng thêm trọng số nhu cầu liên cụm. Chẳng hạn, Client 2 rời nhóm của GO 4 và gia nhập nhóm của GO 3, nơi có robot 5, như Hình~\ref{fig:dpgr-reassign}. Nếu Client 2 cần truyền cho robot 5, việc chuyển nhóm tạo điều kiện phục vụ nội cụm; nếu không, hành vi chỉ được chọn khi đạt tiêu chí vùng phủ. Ứng viên vùng phủ phải vượt điểm tốt nhất hiện có và ngưỡng $\eta_R^{\mathrm{normal}}$ hoặc $\eta_R^{\mathrm{urgent}}$ tương ứng trạng thái. Điều kiện $E_i$ kích hoạt khi khoảng cách hiện tại gần $R-m_{\mathrm{edge}}-\varepsilon_p$ hoặc dự báo vượt biên; $F_i$ dùng biên $R-m_{\mathrm{forecast}}-\varepsilon_p$. Trạng thái khẩn cấp chỉ giảm ngưỡng động lực chuyển, không bỏ qua admission hay \texttt{APP\_VERIFY}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.68\textwidth]{REASSIGN.png}
+\caption{Minh họa hành vi \texttt{REASSIGN}.}
+\label{fig:dpgr-reassign}
+\end{figure}
+
+\subsection{Điểm tạo GO mới}
+Client $i$ được xét làm GO mới khi vẫn liên lạc ổn định với GO nguồn và có ít nhất một follower tiềm năng thỏa \texttt{STATUS} mới, khoảng cách dự báo tới $i$ nhỏ hơn $R-m_{\mathrm{follower}}-\varepsilon_p$ và cải thiện khoảng cách ít nhất $m_{\mathrm{gain}}$ so với GO hiện tại. Gọi $\mathcal F_i$ là tập follower hợp lệ, $n_f=|\mathcal F_i|\geq1$, $n_s=\min(n_f,K_i-1)$ và
+\begin{equation}
+C_i=\theta_{\mathrm{cov}}\sum_{k\in\mathcal F_i}[d_{kA}-d_{ki}]_+.
+\end{equation}
+Gọi $P_A$ là số route pin còn hiệu lực tại nhóm $A$. Điểm \texttt{PROMOTE} trong cấu hình hai luồng tách biệt là
+\begin{align}\label{eq:promote}
+U_P(i)={}&C_i\frac{n_s}{n_f}+\theta_f f_i+\theta_u u_i-\theta_{P0}\nonumber\\
+&-\theta_{\varepsilon P}\varepsilon_p-\theta_t(T_{\mathrm{form}}+T_{\mathrm{join}})
+-\theta_{\mathrm{pin}}P_A+\theta_E E_i,
+\end{align}
+với $T_{\mathrm{form}}$ và $T_{\mathrm{join}}$ tính theo mili-giây. Ứng viên phải vượt ngưỡng $\eta_P^{\mathrm{normal}}$ hoặc $\eta_P^{\mathrm{urgent}}$. Thừa số $n_s/n_f$ điều chỉnh lợi ích vùng phủ theo sức chứa thực tế của GO mới. Hệ số $\theta_{\mathrm{cov}}$ trong $C_i$ quy đổi độ cải thiện khoảng cách của follower sang đơn vị điểm. Trong Hình~\ref{fig:dpgr-promote}, Client 2 ban đầu thuộc nhóm GO 4 và được chọn tạo GO mới khi các Client 3, 5 có xu hướng di chuyển ra xa GO 4 (mũi tên nét đứt). Chỉ sau khi GO 2 hình thành và được xác minh, hai follower này mới chuyển sang nhóm mới từng robot một; Client 1 tiếp tục ở nhóm GO 4.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.68\textwidth]{PROMOTE.png}
+\caption{Minh họa hành vi \texttt{PROMOTE}.}
+\label{fig:dpgr-promote}
+\end{figure}
+
+\subsection{Gộp nhóm và giảm GO độc lập}
+Hành vi \texttt{MERGE} yêu cầu GO đích (láng giềng trực tiếp của GO nguồn) đủ sức chứa cho toàn bộ thành viên nhóm nguồn và mọi thành viên thỏa điều kiện phủ tại đích. GO nguồn phải hoàn tất công việc cục bộ đang giữ, có hàng đợi dữ liệu bằng không, không còn route pin. Gọi $W_{\times}$ là tổng byte nhu cầu còn hạn giữa hai roster và $W_{\circ}$ là tổng byte nhu cầu còn hạn trong nhóm nguồn, điểm gộp thông thường là
+\begin{equation}
+U_M=\theta_M(W_{\times}-W_{\circ})-\theta_C(|\mathcal C_A|-1).
+\end{equation}
+Hình~\ref{fig:dpgr-merge} minh họa GO 4 và GO 3 trao đổi điều khiển trực tiếp qua SD (đường nét đứt). Sau khi GO 3 chấp nhận, các Client 1 và 2 của GO 4 được chuyển và xác minh lần lượt. Chỉ khi không còn Client phụ thuộc và các phiên truyền liên quan đã hoàn tất, GO 4 mới hạ vai rồi gia nhập nhóm GO 3 với vai trò Client. Hình bên phải biểu diễn trạng thái cuối, không phải việc chuyển đồng thời tất cả robot.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.68\textwidth]{MERGE.png}
+\caption{Minh họa hành vi \texttt{MERGE}.}
+\label{fig:dpgr-merge}
+\end{figure}
+
+\subsection{Quy tắc quyết định và giới hạn tối ưu cục bộ}
+
+\begin{algorithm}[htbp]
+\caption{Xét hành vi tại một GO từ quan sát cục bộ}\label{alg:select}
+\begin{algorithmic}[1]
+\Require GO $g$, cache $\mathcal O_g(t)$, tham số cấu hình
+\If{quan sát bản thân cũ hoặc giao dịch xung đột đang tồn tại}
+\State Giữ nhóm, ghi nguyên nhân; \Return
+\EndIf
+\State Loại digest và báo cáo hết hạn; khởi tạo hành vi \texttt{KEEP}
+\For{mỗi Client có \texttt{STATUS} hợp lệ}
+\State Tạo ứng viên \texttt{REASSIGN} thỏa sức chứa và vùng phủ dự báo
+\State Tính điểm vùng phủ $U_R$; tạo ứng viên nhu cầu liên cụm bằng snapshot nếu có digest mới
+\State Tạo ứng viên \texttt{PROMOTE} theo năng lực và tập follower; tính $U_P$
+\EndFor
+\State Xét \texttt{MERGE} nếu GO đủ điều kiện hạ vai
+\State Áp dụng trọng tài hai luồng, ngưỡng chọn và điểm của chính sách
+\If{có hành vi được chọn}
+\State Khởi tạo giao dịch gắn epoch, proposal và lease
+\Else
+\State Ghi \texttt{KEEP}/\texttt{HOLD} cùng nguyên nhân cụ thể
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+
+Chỉ hành vi đáp ứng điều kiện thành viên, vùng phủ, sức chứa, epoch, lease và không ngắt dữ liệu đang truyền mới được chấm điểm; nếu chưa đáp ứng, hành vi phải chờ hoặc bị loại, dù điểm cao. Trong tập ứng viên khả thi, luồng nhu cầu trước hết xét khả năng giao đủ dữ liệu trước $e_j$, rồi xếp theo loại phương án và thời gian giao dự kiến. Luồng vùng phủ dùng các điểm~\eqref{eq:reassign}--\eqref{eq:promote} và $U_M$ để chọn hành vi cục bộ. Hai luồng được phân xử bằng khóa giao dịch và thứ tự ưu tiên, không cộng điểm của hai luồng thành một đại lượng duy nhất.
+
+Các hệ số $\theta$ đưa những yếu tố khác đơn vị về cùng thang điểm; $\eta$ là ngưỡng chọn hành vi, còn $m$ là biên khoảng cách an toàn. Giá trị, căn cứ lựa chọn và kế hoạch khảo sát độ nhạy được nêu ở Mục~\ref{sec:simulation-heuristic-settings}.
+
+Mỗi GO chỉ ra quyết định từ thông tin mình nhận được, nên phương án được chọn có thể không tốt nhất cho toàn mạng. Quy tắc ưu tiên và yêu cầu mức cải thiện tối thiểu trước khi chuyển nhóm có thể khiến các robot được phục vụ không đều.
+
+\section{Thiết lập Wi-Fi Direct khi chuyển nhóm}\label{sec:wfd-handshake}
+Khi gia nhập một GO đang hoạt động, Client phải tìm GO, thực hiện provisioning bằng WPS/PBC (hoặc dùng thông tin nhóm lưu trước), liên kết vô tuyến và hoàn tất bắt tay bảo mật. Sau đó Client cấu hình IP trên giao diện nhóm và kiểm tra liên lạc ở tầng ứng dụng. Do GO đã tồn tại, lệnh \texttt{P2P\_CONNECT ... join} không cần thương lượng bầu GO; tuy nhiên phản hồi \texttt{P2P\_INVITE} hay \texttt{P2P\_CONNECT} riêng lẻ chưa chứng minh đường dữ liệu đã sẵn sàng~\cite{supplicant,supplicant-control}. Bảng~\ref{tab:wfd-handshake} đối chiếu trình tự nối nhóm thông thường với phần điều phối thêm của DPGR.
+
+\begin{table}[htbp]\centering\small
+\caption{Các bước kết nối WFD và phần chuẩn bị trước khi chuyển nhóm trong DPGR.}\label{tab:wfd-handshake}
+\begin{tabularx}{\textwidth}{p{0.20\textwidth}XX}
+\toprule Bước & Nối nhóm thông thường & Chuyển nhóm theo DPGR\\\midrule
+Tìm GO & Client tìm địa chỉ P2P và kênh của GO đích. & Hai GO trao đổi địa chỉ và kênh qua SD khi Client còn ở nhóm cũ; Client tìm có định hướng sau khi tách.\\
+Cho phép gia nhập & GO đích xử lý yêu cầu nối nhóm khi Client bắt đầu gia nhập. & GO đích kiểm tra sức chứa, cấp giữ chỗ có thời hạn; GO nguồn chỉ cấp \texttt{PERMIT} khi dữ liệu liên quan đã truyền xong.\\
+Nối và bảo mật & Client dùng WPS/PBC hoặc thông tin nhóm lưu trước nếu hợp lệ, rồi liên kết và bắt tay bảo mật. & Lần đầu dùng PBC; nhánh tái gia nhập GO đã có profile dùng \texttt{P2P\_INVITE} sau khi GO nguồn thấy Client rời nhóm. Nếu không thành công, thử PBC dự phòng.\\
+IP và xác minh & Cấu hình IP, sau đó ứng dụng thử liên lạc. & Gán địa chỉ IP định trước trên giao diện nhóm đã xác nhận, rồi gửi \texttt{APP\_VERIFY}.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Vì vậy, DPGR chuyển việc tìm đích và xét gia nhập sang trước lúc tách; nhánh invitation tái sử dụng profile đã tạo. Nhánh này đã được thử trên Pi và tích hợp có điều kiện vào mã TurtleBot~4, nhưng chưa đo lại trên robot. Tín hiệu \texttt{INVITE\_READY} sau khi tách tạo thêm một trao đổi SD, nên lợi ích thời gian tổng thể vẫn cần đo. Invitation không thay thế association và bắt tay bảo mật. Nếu kiểm tra trước lúc tách thất bại, Client \texttt{HOLD} ở nhóm cũ; nếu gia nhập thất bại sau khi tách, nó thử quay lại nhóm cũ hoặc quét phục hồi. SD chỉ mang siêu dữ liệu điều phối, không mang khóa bảo mật.
+
+Ký hiệu $t^{\mathrm{plan}}$ là lúc bắt đầu chuẩn bị, $t^{\mathrm{cut}}$ là lúc rời nhóm cũ và $t^{\mathrm{verify}}$ là lúc xác minh ứng dụng thành công. Thời gian gián đoạn là $T_{\mathrm{outage}}=t^{\mathrm{verify}}-t^{\mathrm{cut}}$, còn thời gian chuẩn bị và tái kết nối là $T_{\mathrm{completion}}=t^{\mathrm{verify}}-t^{\mathrm{plan}}$. Cả hai khác thời gian giao dữ liệu, chỉ kết thúc khi đích nhận đủ dữ liệu.
+
+\section{Giao dịch chuyển Client giữa hai nhóm}
+\label{sec:dpgr-transaction}
+
+\subsection{Luồng điển hình từ $R\in\mathcal C_A$ đến $X\in\mathcal C_B$}
+Nguồn $R$ phát nhu cầu và gửi \texttt{DEMAND} lên GO $A$. Từ thông tin thành viên đã nhận, $A$ xác định $X$ thuộc nhóm $B$, kiểm tra điều kiện tại nguồn rồi gửi \texttt{MOVE\_REQUEST} cho $B$ qua SD. Bản tin mang định danh nhu cầu, robot dự kiến chuyển, epoch nhóm nguồn và thời hạn khả thi. GO $B$ kiểm tra sức chứa và trạng thái nhóm, giữ chỗ có thời hạn, rồi trả \texttt{MOVE\_ACCEPT} hoặc \texttt{MOVE\_DENY}. Nếu thiếu chấp nhận hợp lệ, $R$ tiếp tục \texttt{HOLD} ở $A$.
+
+Trong nhánh một vòng SD đang triển khai, phản hồi chấp nhận đã mang thông tin cần thiết để $A$ kiểm tra điều kiện tách. $A$ kiểm tra lại cục bộ epoch, lease, quyền giữ chỗ và các phiên truyền liên quan $R$. Nếu phiên còn hoạt động, $A$ chờ truyền xong hoặc hủy khi hết hạn; nếu đã rỗng, $A$ cấp \texttt{PERMIT} sau khoảng bảo vệ ngắn. $R$ rời $A$, gia nhập $B$, có địa chỉ IP và hoàn tất \texttt{APP\_VERIFY}. Khi đó mới phục vụ nhu cầu theo đường nội cụm $R\rightarrow B\rightarrow X$ (hoặc $R\rightarrow B$ nếu $X=B$). $B$ thông báo kết quả về $A$ bằng \texttt{POST\_VERIFY}; thông báo này phục vụ đồng bộ trạng thái, không phải điều kiện để tính dữ liệu đã đến $X$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\textwidth]{DPGR_MOVE_TOPOLOGY.png}
+\caption{Topology  khi chuyển Client $R$ từ GO $A$ sang GO $B$.}
+\label{fig:dpgr-move-topology}
+\end{figure}
+
+Nếu $R$ đã có thông tin nhóm lưu trước phù hợp và bật nhánh invitation, sau khi thấy $R$ rời nhóm, $A$ gửi thêm \texttt{INVITE\_READY} cho $B$ qua SD. $B$ có thể bắt đầu \texttt{P2P\_INVITE} khi nhận request hợp lệ, không phải đợi response của lượt SD đó quay lại $A$. Đây là bước tùy chọn sau tách và chưa được chứng minh làm giảm tổng thời gian chuyển giữa hai GO; khi invitation không thành công, Client dùng PBC dự phòng như Mục~\ref{sec:wfd-handshake}. Nhánh chuyển $X$ về $A$ và nhánh Client mang tin dùng cùng nguyên tắc giữ chỗ, nhưng thay robot chuyển và thứ tự các chặng dữ liệu. Riêng nhánh mang tin phải hoàn tất chặng nguồn--người giữ hộ trước khi cấp phép tách; thời gian chặng này được tính trong~\eqref{eq:u2-completion}.
+
+Hình~\ref{fig:dpgr-move-topology} minh họa trường hợp này: nét chấm $R\rightarrow X$ ở trạng thái đầu chỉ biểu diễn nhu cầu, không phải đường truyền dữ liệu giữa hai nhóm. Sau khi $R$ gia nhập $B$, dữ liệu mới đi qua các liên kết nội cụm $R\rightarrow B\rightarrow X$.
+
+\begin{table}[htbp]\centering\small
+\caption{Các pha logic của giao dịch chuyển nhóm.}\label{tab:transaction}
+\begin{tabularx}{\textwidth}{p{0.20\textwidth}XX}
+\toprule Pha & Trao đổi logic & Bằng chứng thu được\\\midrule
+Giữ chỗ & $A\leftrightarrow B$ qua SD & \texttt{MOVE\_REQUEST}/\texttt{MOVE\_ACCEPT} hợp lệ; đích giữ chỗ đến hạn lease\\
+Chọn lúc tách & $A$ kiểm tra cục bộ; $A\rightarrow R$ & Phiên truyền liên quan $R$ đã rỗng, lease còn đủ; $R$ nhận \texttt{PERMIT}\\
+Rời nhóm & $R\rightarrow A$ & Thành viên $R$ rời nhóm nguồn; lỗi trước bước này dẫn tới \texttt{HOLD}\\
+Gia nhập & $R\leftrightarrow B$; tùy chọn $A\rightarrow B$ qua SD & Client association, có IP; invitation có thể thêm \texttt{INVITE\_READY}\\
+Xác minh & $R\leftrightarrow B$ & \texttt{APP\_VERIFY} hợp lệ trước khi phục vụ dữ liệu nội cụm\\
+Chốt trạng thái & $B\leftrightarrow A$ qua SD hoặc lease hết hạn & \texttt{POST\_VERIFY} đồng bộ trạng thái; dữ liệu hoàn tất khi đích nhận đủ\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Giữ chỗ, thương lượng SD và điều kiện tách}
+Yêu cầu admission mang định danh robot chuyển, nhóm nguồn/đích, epoch, định danh giao dịch, trạng thái liên quan và thời hạn. Nhóm đích $B$ tính tổng số thành viên hiện có và các chỗ đang giữ cho giao dịch khác để không cấp quá sức chứa $K_B$. Giữ chỗ có lease hữu hạn, không được gia hạn ngầm bởi bản tin trùng và mất hiệu lực khi $B$ đổi epoch. Kiểm tra trước tách chỉ xác nhận thông tin hiện có và các điều kiện cục bộ còn hợp lệ; nó không phải association thử với $B$ khi $R$ vẫn ở $A$. Liên kết thực chỉ được xác nhận sau khi gia nhập và \texttt{APP\_VERIFY}.
+
+$A$ gửi yêu cầu trên trong \texttt{MOVE\_REQUEST}; $B$ trả \texttt{MOVE\_ACCEPT} qua cùng lượt SD khi đã giữ chỗ. Trong lúc chờ $R$ gia nhập, $B$ tạm dừng \path{P2P_FIND} để giảm tranh chấp radio; cửa sổ chờ kết thúc khi gia nhập thành công hoặc hết thời hạn. Sau \path{MOVE_ACCEPT}, $A$ hoãn phiên truyền mới liên quan $R$ bằng \texttt{DEFER} và chờ dữ liệu đang truyền được xác nhận xong (\path{MOVE_WAIT_DRAIN} $\rightarrow$ \path{MOVE_LOCAL_QUIESCENT}). Chỉ khi không còn dữ liệu chưa xác nhận và lease tại $B$ còn đủ cho việc gia nhập, $A$ mới cấp \texttt{PERMIT}. Xác nhận này để bảo vệ chặng đang truyền.
+
+Trong mạng phân tán có nhiều Client, bảng giữ chỗ token/epoch tại GO đích là điều kiện bắt buộc để tránh cấp trùng cùng một suất trống cho nhiều yêu cầu đồng thời.
+
+\section{Thực thi khôi phục và giới hạn của cơ chế}
+
+\subsection{Lỗi, rollback và tự khôi phục}
+Mọi lỗi xảy ra trước thời điểm tách (timeout phản hồi, từ chối admission, dữ liệu trạng thái lỗi thời hoặc đổi epoch) đều chuyển về \texttt{HOLD} và hủy reservation trong khi Client vẫn ở nhóm cũ. Sau khi đã tách nhóm cũ, robot không thể mặc định duy trì kết nối cũ mà phải lần lượt thử gia nhập lại đích trong ngân sách timeout, truy vấn lại trạng thái nếu nghi mất ACK, hoặc thực hiện \emph{rollback} về GO cũ.
+
+Nếu việc quay về GO cũ cũng thất bại do GO cũ đã di chuyển hoặc giải thể, robot chuyển sang trạng thái \texttt{PARTITIONED} và quét các bản tin \texttt{HELLO} trực tiếp còn hiệu lực sau khoảng bảo vệ $T_{\mathrm{recover}}$, rồi lặp lại theo chu kỳ $T_{\mathrm{scan}}$. Sau khi được một GO chấp nhận và hoàn tất \texttt{PING}/\texttt{PONG} (hoặc \texttt{APP\_VERIFY}), robot mới trở lại trạng thái Client ổn định; trường hợp không tìm được GO phù hợp được thống kê rõ là trạng thái cô lập thay vì tạo kết nối giả.
+
+\subsection{Xung đột, độ phức tạp và các bảo đảm}
+\label{sec:dpgr-safety}
+Mỗi GO chỉ xử lý một giao dịch tái cấu hình tại một thời điểm, xét các đề xuất theo thứ tự ưu tiên; GO đích giữ chỗ để tránh nhận quá số thành viên cho phép. Số lần gửi lại được giới hạn và bản tin trùng không khiến hành vi thực hiện hai lần. Sau khi đổi nhóm, robot cần ổn định một khoảng thời gian và chỉ đổi tiếp khi lợi ích đủ lớn. Nhờ đó mạng ít chuyển nhóm qua lại hơn, nhưng có thể phản ứng chậm trước thay đổi nhanh.
+
+Về độ phức tạp tại một GO có $k$ thành viên, $q$ GO láng giềng và $d$ digest hợp lệ, nhánh chuyển thành viên xét $O(kq)$ ứng viên và quét các nhu cầu liên quan; nhánh tạo GO mới xét các tập follower nên phép cài đặt trực tiếp có cận trên bậc $O(k^3d+kqkd)$ trong trường hợp xấu; kiểm tra trạng thái truyền liên quan robot chuyển chỉ cần duyệt các phiên đang hoạt động.
+
+Dưới giả thiết các nút tuân thủ máy trạng thái, kiểm tra đúng epoch/lease và ràng buộc thời hạn, việc chỉ tách sau khi nhận \texttt{PERMIT} hợp lệ và xác nhận ledger rỗng giúp giảm thiểu nhóm lỗi ngắt kết nối không có admission.

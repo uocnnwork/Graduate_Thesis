@@ -1,0 +1,77 @@
+\chapter[Cơ sở lý thuyết và nghiên cứu liên quan]{Cơ sở lý thuyết và\NoCaseChange{\\} nghiên cứu liên quan}\label{ch:background}
+
+\section{Mạng không dây cho hệ thống đa robot}
+Topology vật lý mô tả các cặp thiết bị có thể trao đổi khung vô tuyến ở một thời điểm; topology logic mô tả các liên kết mà cấu hình mạng cho phép sử dụng. Vị trí gần nhau không tự tạo kết nối dữ liệu, trong khi thông tin về một liên kết cũ có thể trở nên sai khi robot di chuyển. Các thiết bị chia sẻ môi trường vô tuyến nên thông lượng ứng dụng thấp hơn tốc độ danh định ở tầng vật lý do tranh chấp, tiêu đề giao thức và truyền lại. Nếu truyền $b$ byte hữu ích trong thời gian $T$, thông lượng ứng dụng là $b/T$; khi đánh giá mạng di động, cần xác định rõ $T$ bắt đầu từ lúc sinh nhu cầu, bắt đầu gửi hay sau khi hoàn tất kết nối.
+
+\section{Kiến trúc Wi-Fi Direct}
+\subsection{Chủ nhóm, thành viên và hình thành nhóm}
+Wi-Fi Direct cho phép các thiết bị hình thành nhóm mà không cần điểm truy cập cố định. Trong mỗi nhóm, Group Owner (GO) cung cấp chức năng gần với điểm truy cập, còn Client liên kết với GO. Trình tự hình thành nhóm gồm khám phá thiết bị, thương lượng hoặc chỉ định vai trò, thiết lập bảo mật và cấu hình địa chỉ mạng. Vai trò và liên kết thành viên phải được xác lập bởi ngăn xếp vô tuyến; thay đổi một biến vai trò ở tầng ứng dụng không tương đương hoàn tất các bước này~\cite{camps2013}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.68\textwidth]{topology.png}
+\caption{Ví dụ hai nhóm Wi-Fi Direct}
+\label{fig:wfd-topology}
+\end{figure}
+
+\subsection{Liên lạc trong và ngoài nhóm}
+GO và Client đã liên kết có thể trao đổi dữ liệu IP trên giao diện nhóm. Khi hai Client thuộc cùng nhóm, lưu lượng giữa chúng có thể đi qua GO; khả năng liên lạc Client--Client trực tiếp còn phụ thuộc cấu hình cách ly Client của GO. Hai thiết bị thuộc hai nhóm khác nhau không tự có một tuyến IP chỉ vì nằm trong vùng thu sóng của nhau. Khả năng đồng thời duy trì nhiều vai trò hoặc nhiều giao diện trên một chip phụ thuộc phần cứng, driver và firmware; không thể coi đó là thuộc tính chung của mọi thiết bị Wi-Fi Direct~\cite{camps2013,funai2015}.
+
+\section{Khám phá thiết bị và Service Discovery}
+Khám phá thiết bị tìm các thiết bị P2P lân cận. Service Discovery (SD) cho phép truy vấn và trả lời thông tin dịch vụ trước khi thiết lập kết nối dữ liệu nhóm; tài liệu \path{wpa_supplicant} cung cấp giao diện điều khiển cho các thao tác này~\cite{supplicant}. SD vẫn có yêu cầu, phản hồi, thời gian chờ và khả năng mất bản tin. Việc API báo đã phát yêu cầu không chứng minh phía xa đã nhận, còn phản hồi SD không chứng minh một Client sẽ gia nhập nhóm của thiết bị trả lời. SD phù hợp với metadata ngắn; đặc tính trễ và mức tin cậy phải được đo trên tổ hợp radio, driver và môi trường sử dụng.
+
+Chuyển tiếp một thông điệp qua nhiều thiết bị không phải khả năng định tuyến tự có của SD. Nếu cần đường nhiều chặng, tầng ứng dụng phải thêm định danh nguồn--đích, giới hạn số chặng, thời hạn, loại trùng và kiểm soát lưu lượng; mỗi chặng vẫn là một trao đổi riêng. Sự tồn tại của đường điều khiển nhiều chặng không đồng nghĩa tồn tại đường dữ liệu IP tương ứng.
+
+\section{Một radio, chuyển nhóm và lưu giữ dữ liệu}
+Khi một thiết bị chỉ duy trì một tư cách thành viên nhóm trên radio, chuyển nhóm thường theo trình tự \emph{break-before-make}: rời nhóm cũ rồi mới gia nhập nhóm mới. Khoảng gián đoạn gồm thời gian dò tìm, kết nối, bảo mật, cấu hình IP và xác minh liên lạc ứng dụng. Biết trước thông tin nhóm đích có thể giảm thời gian chuẩn bị nhưng không bảo đảm association sẽ thành công khi điều kiện vô tuyến thay đổi.
+
+\emph{Store--carry--forward} là nguyên lý lưu dữ liệu tại một nút trung gian, mang dữ liệu khi nút di chuyển hoặc đổi kết nối, rồi chuyển tiếp khi gặp đích. Nó không đòi nút trung gian kết nối đồng thời với hai nhóm, nhưng cần bộ nhớ, kiểm tra toàn vẹn và phân biệt xác nhận đã lưu tại trung gian với xác nhận đã giao tới đích. Các điều kiện lựa chọn nút mang tin và giao dịch cụ thể của khóa luận được trình bày ở Chương~\ref{ch:dpgr}.
+
+\section{Nền tảng phần cứng và phần mềm TurtleBot 4}
+TurtleBot~4 bản tiêu chuẩn gồm bốn khối chính: đế di động iRobot Create~3, máy tính nhúng Raspberry~Pi~4B, cụm cảm biến LiDAR--camera và bo giao diện người dùng. Vỏ robot và tháp cảm biến cố định vị trí lắp đặt các khối này. Hình~\ref{fig:hardware-platform} minh họa robot hoàn chỉnh và máy tính nhúng bên trong~\cite{tb4}.
+
+\begin{figure}[htbp]
+\centering
+\subfigure[TurtleBot~4\label{fig:tb4}]{%
+  \includegraphics[width=0.43\textwidth]{TurtleBot4.png}}
+\hfill
+\subfigure[Raspberry~Pi~4 Model~B\label{fig:pi4b}]{%
+  \includegraphics[width=0.43\textwidth]{pi4b.png}}
+\caption{Nền tảng robot và máy tính nhúng sử dụng.}
+\label{fig:hardware-platform}
+\end{figure}
+
+Create~3 là tầng chuyển động và nguồn của robot. Đế dùng hai bánh dẫn động vi sai, có encoder bánh xe, cảm biến odometry quang học và IMU để ước lượng chuyển động; cảm biến va chạm, tiệm cận và chống rơi hỗ trợ phát hiện nguy hiểm. Bộ xử lý của Create~3 điều khiển động cơ và công bố trạng thái chuyển động, pin, cảm biến cho Raspberry~Pi qua kết nối USB-C nội bộ. Do đó, lệnh vận tốc đi từ phần mềm trên Pi xuống Create~3, còn odometry và trạng thái an toàn đi theo chiều ngược lại~\cite{create3hw,tb4}.
+
+Raspberry~Pi~4B là máy tính chạy Ubuntu, ROS~2 và các tiến trình ứng dụng. Giao diện Wi-Fi tích hợp của Pi được dùng cho liên kết Wi-Fi Direct trong thực nghiệm; việc điều khiển radio, tạo nhóm, trao đổi SD, truyền ảnh và ghi log đều thực hiện trên máy này. Bo giao diện của TurtleBot~4 cung cấp nút bấm, đèn báo, màn hình nhỏ và các cổng kết nối nguồn/USB, thuận tiện cho quan sát trạng thái robot và gắn cảm biến. Theo cấu hình nhà sản xuất, bản tiêu chuẩn trang bị LiDAR RPLIDAR A1M8 quét phẳng $360^\circ$ và camera OAK-D Pro; hai cảm biến kết nối với Pi qua USB~\cite{tb4}. LiDAR tạo dữ liệu khoảng cách để dựng bản đồ, định vị và phát hiện vật cản. Camera cung cấp khung hình màu cho nhu cầu dữ liệu; khả năng ảnh nổi và xử lý thị giác trên camera không phải điều kiện bắt buộc của cơ chế mạng được khảo sát.
+
+Các khối cảm biến và điều khiển tạo thành chu trình: Create~3 và LiDAR cung cấp chuyển động, khoảng cách; Pi ước lượng pose, chọn mục tiêu điều hướng và gửi lệnh về đế; camera cung cấp dữ liệu ứng dụng để Pi truyền qua WFD. Từng robot có hệ tọa độ odometry riêng, vì vậy muốn so sánh vị trí giữa các robot cần một hệ tọa độ chung như bản đồ phòng thí nghiệm. Odometry có thể trôi theo thời gian; định vị trên bản đồ dùng dữ liệu cảm biến để hiệu chỉnh pose~\cite{rep105}.
+
+ROS~2 cung cấp các topic để truy cập dữ liệu cảm biến và giao diện điều hướng; Nav2 sử dụng pose, bản đồ và cảm biến để lập kế hoạch, thực hiện mục tiêu di chuyển. DDS là lớp truyền thông của ROS~2 giữa các tiến trình; lựa chọn FastDDS hoặc CycloneDDS ảnh hưởng discovery và trao đổi topic ROS, nhưng không thay thế liên kết Wi-Fi Direct hay thủ tục kết nối nhóm. Cấu hình thực tế của từng TurtleBot~4, topic và phiên bản phần mềm được kiểm kê ở Mục~\ref{sec:experiment}.
+
+\section{Các nghiên cứu liên quan}
+
+\subsection{Kết nối và tổ chức nhiều nhóm Wi-Fi Direct}
+Camps-Mur và cộng sự khảo sát kiến trúc, quá trình hình thành nhóm và đặc tính vận hành của Wi-Fi Direct bằng phân tích kết hợp thực nghiệm~\cite{camps2013}. Công trình cung cấp nền tảng cho việc tách khám phá thiết bị, chọn vai trò và thiết lập liên kết, nhưng không đặt mục tiêu điều phối tái phân cụm theo nhu cầu dữ liệu của một mạng robot di động.
+
+Casetti và cộng sự đề xuất định tuyến hướng nội dung trên mạng nhiều nhóm Wi-Fi Direct, dùng topology logic liên nhóm để chuyển dữ liệu qua các thiết bị trung gian~\cite{casetti2015}. Công trình tiếp theo phát triển cơ chế hình thành nhóm thông minh, phân tán để cải thiện kết nối và sử dụng tài nguyên, đồng thời kiểm chứng trên mô phỏng và testbed điện thoại Android~\cite{casetti2018}. Đây là hướng rất gần về tổ chức nhóm và lựa chọn vai trò. Tuy nhiên, đường chuyển tiếp dữ liệu liên nhóm của họ dựa trên các cầu nối và tunneling tầng ứng dụng; kết quả không thể áp trực tiếp cho cấu hình mà mỗi robot chỉ duy trì một tư cách thành viên WFD và nhu cầu phải được phục vụ sau khi hai đầu cùng nhóm. Đây là khác biệt về mô hình kết nối và tiêu chí hoàn tất, không phải bằng chứng rằng một cách tiếp cận luôn tốt hơn cách kia.
+
+Funai và cộng sự phân tích, thử nghiệm các cách thiết lập mạng nhiều chặng từ các nhóm Wi-Fi Direct, trong đó một số phương án kết hợp vai trò P2P với Wi-Fi thông thường hoặc cần khả năng hoạt động đồng thời của giao diện~\cite{funai2015,funai2017}. Những kết quả này cho thấy liên lạc liên nhóm có thể xây dựng ở tầng hệ thống, nhưng chi phí và tính khả thi phụ thuộc chip, driver, hệ điều hành và cách bố trí gateway. Chúng không mặc nhiên chứng minh rằng một Client một radio bất kỳ có thể gắn đồng thời với hai GO, cũng không đồng nhất truyền dữ liệu nhiều chặng với trao đổi metadata ngắn qua Service Discovery.
+
+Arnaboldi, Campana và Delmastro đề xuất WFD-GM, một giao thức tầng trung gian cấu hình nhóm Wi-Fi Direct theo ngữ cảnh gồm độ ổn định và tài nguyên thiết bị~\cite{arnaboldi2023}. Đây là công trình gần DPGR nhất về mặt hành vi: WFD-GM cho phép gộp nhóm, Client di chuyển giữa các nhóm và lan truyền dữ liệu theo nguyên lý lưu--mang--chuyển. Tác giả đánh giá mô phỏng trên các mức di động và mật độ khác nhau, đồng thời đo một số tham số trên thiết bị thật. Mục tiêu và thước đo chính của WFD-GM là mức kết nối, mức phân mảnh và lan truyền thông điệp trong mạng cơ hội. Vì vậy, việc gộp nhóm và dùng Client mang tin trong DPGR phải được nhìn nhận là kế thừa một hướng đã có; phần cần khảo sát riêng ở đây là quyết định phục vụ một nhu cầu robot--robot có hạn, điều kiện tiếp nhận trước khi tách và mốc dữ liệu đến đúng đích.
+
+Ở hướng duy trì một nhóm đã hình thành, Joo và cộng sự đề xuất chọn sẵn một GO dự phòng. Khi GO cũ biến mất, thiết bị dự phòng kích hoạt một GO ảo với thông tin nhóm đã chuẩn bị để giảm công đoạn hình thành lại nhóm~\cite{joo2023}. Công trình giải quyết sự cố mất GO, khác với việc chủ động chọn robot chuyển nhóm khi hai đầu một nhu cầu dữ liệu đang ở hai nhóm còn hoạt động. Cách chuẩn bị thông tin trước cho thấy lợi ích tiềm năng của việc rút ngắn khoảng gián đoạn, nhưng không thay thế kiểm tra sức chứa và xác minh gia nhập của giao dịch chuyển Client.
+
+\subsection{Duy trì kết nối của mạng robot di động}
+Một nhánh nghiên cứu khác điều chỉnh quỹ đạo hoặc vị trí robot để bảo toàn cạnh truyền thông. Shetty và cộng sự đưa sai số chuyển động, sai số cảm biến, giới hạn tầm liên lạc, điều kiện nhìn thẳng và tránh va chạm vào đồ thị có trọng số, sau đó xây dựng bộ điều khiển duy trì kết nối phân tán; bài báo đánh giá bằng mô phỏng~\cite{shetty2023}. Hướng này làm rõ vai trò của bất định vị trí và điều kiện kênh khi quyết định một cạnh có còn khả dụng. Tuy vậy, duy trì tính kết nối của đồ thị không tự giải quyết thủ tục association, sức chứa GO hoặc thời gian gián đoạn khi một robot chuyển nhóm WFD. Ngược lại, chính sách tái phân cụm cũng không thể thay thế bộ điều khiển tránh vật cản và bảo đảm liên kết theo quỹ đạo.
+
+Kobayashi và cộng sự cho robot đổi vai giữa nút dẫn, nút thăm dò và nút chuyển tiếp theo thông tin cục bộ để duy trì kết nối liên tục với trạm gốc; kết quả được khảo sát bằng các lượt mô phỏng nhiệm vụ tuần tra~\cite{kobayashi2022}. Công trình cho thấy đổi vai có thể là thành phần của cơ chế phân tán, nhưng các vai đó là vai nhiệm vụ và chuyển tiếp trên đồ thị, không phải thủ tục đổi GO/Client có bảo mật và gia nhập nhóm của Wi-Fi Direct.
+
+RELINK của Xia và cộng sự bố trí robot chuyển tiếp để duy trì đường nhìn và kết nối giữa các Client di động với trạm gốc; công trình có cả mô phỏng và thực nghiệm~\cite{xia2023}. Shi và cộng sự nghiên cứu phục hồi tính liên thông bậc $k$ sau lỗi robot với mục tiêu giảm quãng đường di chuyển, gồm một thuật toán dựa trên đồ thị và một biến thể học từ thông tin lân cận~\cite{shi2025}. Mox và cộng sự lại dùng một đội robot hỗ trợ liên lạc, điều chỉnh vị trí để tối đa hóa xác suất giao gói của giao thức định tuyến cơ hội trên radio Wi-Fi thông dụng, và thử nghiệm trên robot thật~\cite{mox2024}. Các hướng này phân biệt chỉ số cấu trúc như tính kết nối của đồ thị với chỉ số ứng dụng như gói đến đích. Chúng chủ yếu tối ưu vị trí robot chuyển tiếp hoặc đường định tuyến; bài toán của khóa luận giữ chuyển động do nhiệm vụ tạo ra và thay đổi cấu trúc nhóm WFD cùng quyền thành viên trên một radio.
+
+\subsection{Khoảng trống nghiên cứu và phạm vi so sánh}
+Các công trình trên đã đề xuất hình thành và gộp nhóm WFD, Client mang thông điệp, GO dự phòng, robot đổi vai, robot chuyển tiếp, phục hồi topology và tối ưu xác suất giao gói~\cite{casetti2018,arnaboldi2023,joo2023,kobayashi2022,xia2023,shi2025,mox2024}. Do đó, khóa luận không nhận từng hành vi đó là mới. Phạm vi chưa được các công trình vừa đối chiếu đánh giá trực tiếp như một bài toán thống nhất là: robot chỉ có một thành viên WFD trên một radio; mỗi nhu cầu robot--robot có đích và thời hạn cụ thể; các GO quyết định chuyển nguồn, chuyển đích hoặc Client giữ hộ từ thông tin cục bộ; GO đích giữ chỗ trước khi robot tách; còn kết quả được đo tại đích cùng với thời gian gián đoạn chuyển nhóm. DPGR ghép các điều kiện này với một luồng duy trì vùng phủ chạy song song; mức đóng góp của từng luồng được kiểm tra bằng các đối chứng tắt riêng trong cùng mô hình.
+
+Trong tổ hợp đó, biết rằng hai GO trao đổi được bản tin SD không chứng minh Client sẽ gia nhập được GO đích, và giữ cho đồ thị liên lạc có cạnh cũng không bảo đảm một nhu cầu cụ thể được giao đúng hạn. Ngược lại, tuyến dữ liệu liên nhóm dựa vào thiết bị nối đồng thời hai nhóm không thể được giả định cho Client một radio của hệ thống này~\cite{casetti2015,funai2015,funai2017}. Cần một quy tắc phân tán trả lời đồng thời ba câu hỏi: \emph{có nên đổi cấu trúc nhóm để phục vụ nhu cầu này không; robot nào nên chuyển hoặc mang dữ liệu; và điều kiện nào đủ để cho phép rời nhóm cũ?} Quy tắc đó còn phải hoạt động bên cạnh việc duy trì vùng phủ khi chưa có nhu cầu, thay vì chỉ tái cấu hình lúc phát sinh dữ liệu.
+
+Khóa luận tập trung kiểm tra quy tắc quyết định này bằng thông tin cục bộ có thời hạn, trao đổi điều khiển giữa GO và giao dịch có thể giữ chờ hoặc phục hồi. Đánh giá mô phỏng dùng các chính sách tắt từng luồng và nhóm cố định làm đối chứng \emph{trong cùng mô hình}; không so sánh trị số hiệu năng trực tiếp với các công trình dùng radio, tải và tiêu chí hoàn tất khác. Thử nghiệm TurtleBot~4 nhằm xác nhận các chức năng thực sự được kích hoạt trên phần cứng. Cơ chế và giới hạn triển khai được trình bày ở Chương~\ref{ch:dpgr}.

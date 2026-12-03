@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-16",
+  "project": "/home/nguyenngocuoc/ns3-workspace/ns-allinone-3.41/ns-3.41/scratch/DPGR",
+  "sha256": {
+    "p6/role_dynamic/integrated/engine.cc": "eaf859adfc0f850e09f937da2424d1351c346a3c2d4061304ed327f485f570df",
+    "p6/role_dynamic/integrated/model.h": "dfd6301d6cf0157e6eb551249bd4f08af8059ec60f3d095d710888156ee75d02",
+    "p6/role_dynamic/integrated/decision_policy.h": "dc24d3e2145461b1346ff3be50234ea102faa29dec8a401aad3901ab48e9a45b",
+    "p6/role_dynamic/r0b/scheduler_v2.h": "0182e7ffe35fd358826f1def68c6a864904d66e3e7fe3076f867cba0899deeaf",
+    "p6/role_dynamic/integrated/preview_online.py": "973c1e4d6600f1642f937047f73e8e03280203f182ca7c96d39fc2e9f4b0be28",
+    "p6/role_dynamic/integrated/run_phase_d.py": "c72932849425e0209a7a8aec3641c23bfe9f69ae2e22a71573a42c24d60600e4",
+    "calibration/three_pi/C0_STATUS.md": "75b97e41863b39bedc3475d715e03e27a35739b0ff59160adc35cd9018aa707d",
+    "calibration/three_pi/C3_STATUS.md": "1d2f4a5d4ac832ddf37817306394f8ae3672204296f06bd7d87b422174434a0e",
+    "p6/role_dynamic/integrated/components/phase_b.inc": "6e7f0ce4dab5e337c640101ff24fb05bc9ef854e4f2c0c70de4659ef78c7e82d",
+    "p6/role_dynamic/integrated/components/membership_transaction.inc": "fda5e6e4e4ce9bddc96a88c130b3cbb73398706b054525e5166e05fe78ddc0dd",
+    "p6/role_dynamic/integrated/components/metrics_output.inc": "980e1722a471394711878c06882dcc5116031d665eed5f01b70206b27069dff4",
+    "p6/role_dynamic/integrated/components/data_plane.inc": "de0200d5dc4004371ee797cb8914c53925e0cdd50b81b4b45d44997cbe5e39d3",
+    "p6/role_dynamic/integrated/components/engine_core.inc": "ce37aba0b2abe673c1d193633a08278b3c44a487b6a6fb17808f56141ad2be7e",
+    "p6/role_dynamic/integrated/components/control_cache.inc": "5e34852fc0f5e6afab420567f0bd25d54a44de9c134ed63c90273ea5648e8322",
+    "p6/role_dynamic/integrated/components/control_transport.inc": "c73e859b14c1e2d2ac43df4b39f7b053c0e4ca73faa74e563992e4764ce8f1c0",
+    "p6/role_dynamic/integrated/components/mobility_intent.inc": "b8bb9a88443c13177d76fa6ac7251e226ed7ab04790f723e5f9abd9280475c4c",
+    "p6/role_dynamic/integrated/components/control_dispatch.inc": "70d011e2dc061214f98d69f471f1b2301296eea40fc4d92bbd16838ae5c18019"
+  }
+}
