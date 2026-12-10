@@ -7,9 +7,9 @@ ACK & Bản tin xác nhận\\
 AP & Điểm truy cập không dây (Access Point).\\
 DPGR & Distributed Protocol for Group Reconfiguration: Giao thức tái cấu hình nhóm phân tán.\\
 DDR & Demand Delivery Ratio: tỷ lệ nhu cầu được giao dữ liệu đầy đủ tới đích.\\
-TDR & Timely Delivery Ratio: tỷ lệ nhu cầu được giao đầy đủ trước mốc đúng hạn mong muốn $q_j$.\\
+TDR & Timely Delivery Ratio: tỷ lệ nhu cầu được giao đầy đủ trước mốc đúng hạn mong muốn $t_j^{\mathrm{due}}$.\\
 MDL & Median Delivery Latency: trung vị độ trễ giao dữ liệu của các nhu cầu thành công.\\
-ARDT & Average Robot Disconnection Time: thời gian mất kết nối trung bình trên mỗi robot, cộng cả các robot mất kết nối đồng thời.\\
+ARDT & Average Robot Disconnection Time: tỷ lệ thời gian mất kết nối bình quân mỗi robot trên toàn phiên mô phỏng, tính bằng phần trăm; cộng cả các robot mất kết nối đồng thời.\\
 GO & Chủ nhóm Wi-Fi Direct (Group Owner).\\
 Client/GM & Thành viên nhóm Wi-Fi Direct (Client/Group Member).\\
 SD & Khám phá dịch vụ (Service Discovery).\\
@@ -25,7 +25,7 @@ $\mathcal C_g,K_g$ & Tập thành viên gồm cả GO và sức chứa tương �
 $\mathbf p_i,\mathbf v_i$ & Vị trí, vận tốc trong hệ tọa độ chung.\\
 $R,H,\varepsilon_p$ & Bán kính mô hình, chân trời dự báo, biên sai số vị trí.\\
 $e_g,m_i,\pi$ & Epoch nhóm, epoch chuyển của robot và mã đề xuất.\\
-$j$ & Nhu cầu $(s_j,d_j,r_j,e_j,q_j,b_j,w_j)$: nguồn, đích, thời điểm sinh, hết hiệu lực cứng, mốc đúng hạn mong muốn, kích thước byte và ưu tiên.\\
+$j$ & Nhu cầu $(s_j,d_j,r_j,t_j^{\mathrm{due}},t_j^{\mathrm{exp}},b_j,w_j)$: nguồn, đích, thời điểm sinh, mốc đúng hạn mong muốn, thời điểm hết hiệu lực, kích thước byte và ưu tiên.\\
 $\mathcal O_g(t)$ & Thông tin cục bộ và bộ nhớ bản tin mà GO $g$ được phép sử dụng.\\
 $\ell_\pi,\tau$ & Thời điểm hết hạn của giao dịch và thời điểm dự kiến tách.\\
 $[x]_+$ & $\max(0,x)$.\\

@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.22)  4 DEC 2026 00:45
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.22)  7 DEC 2026 15:42
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1266,7 +1266,7 @@ Package hyperref Info: Link coloring OFF on input line 126.
 \openout4 = `main.out'.
 
  (./cover/Biangoai.tex
-<figures/UET_logo.png, id=312, 950.8323pt x 950.8323pt>
+<figures/UET_logo.png, id=252, 950.8323pt x 950.8323pt>
 File: figures/UET_logo.png Graphic file (type png)
 <use figures/UET_logo.png>
 Package pdftex.def Info: figures/UET_logo.png  used on input line 19.
@@ -1318,15 +1318,15 @@ Underfull \vbox (badness 2846) has occurred while \output is active []
 
  [1
 
-]
-LaTeX Font Info:    Trying to load font information for U+eus on input line 50.
- (/home/nguyenngocuoc/.TinyTeX/texmf-dist/tex/latex/amsfonts/ueus.fd
-File: ueus.fd 2013/01/14 v3.01 Euler Script
-) [2])
+])
 \tf@toc=\write5
 \openout5 = `main.toc'.
 
- [3] (./cover/vietat.tex
+ [2] (./cover/vietat.tex
+LaTeX Font Info:    Trying to load font information for U+eus on input line 22.
+ (/home/nguyenngocuoc/.TinyTeX/texmf-dist/tex/latex/amsfonts/ueus.fd
+File: ueus.fd 2013/01/14 v3.01 Euler Script
+)
 
 LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <13> not available
 (Font)              size <12> substituted on input line 25.
@@ -1335,20 +1335,23 @@ LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <13> not available
 LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <6.5> not available
 (Font)              size <6> substituted on input line 25.
 
-[4
+[3
 
 
-]) [5] (build/main.lof
-LaTeX Font Info:    Trying to load font information for T5+pcr on input line 9.
+]) [4] (build/main.lof
+LaTeX Font Info:    Trying to load font information for T5+pcr on input line 19.
  (/home/nguyenngocuoc/.TinyTeX/texmf-dist/tex/latex/vntex/t5pcr.fd
 File: t5ucr.fd 2005/08/24 Fontinst v1.929 font definitions for T5/pcr.
-))
+)
+Underfull \vbox (badness 3138) has occurred while \output is active []
+
+ [5
+
+])
 \tf@lof=\write6
 \openout6 = `main.lof'.
 
- [6
-
-] (build/main.lot)
+ [6] (build/main.lot)
 \tf@lot=\write7
 \openout7 = `main.lot'.
 
@@ -1360,35 +1363,35 @@ Package pdfrender Info: New color stack `TextRenderingMode' = 1 on input line 1.
 Package pdfrender Info: New color stack `LineWidth' = 2 on input line 1.
 Package pdfrender Info: New color stack `LineJoinStyle' = 3 on input line 1.
 
+Underfull \vbox (badness 2005) has occurred while \output is active []
+
+
 pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.11 
+l.13 
       [1
 
 ] [2]) (./chapter/02_Foundations.tex [3]
 Ch\uhorn \ohorn ng 2.
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [4
+[4
 
 ]
-<figures/topology.png, id=562, 428.60126pt x 186.6975pt>
+<figures/topology.png, id=512, 428.60126pt x 186.6975pt>
 File: figures/topology.png Graphic file (type png)
 <use figures/topology.png>
-Package pdftex.def Info: figures/topology.png  used on input line 14.
+Package pdftex.def Info: figures/topology.png  used on input line 16.
 (pdftex.def)             Requested size: 309.56265pt x 134.84656pt.
  [5 <./figures/topology.png>]
-<figures/TurtleBot4.png, id=578, 572.1375pt x 669.50125pt>
+<figures/TurtleBot4.png, id=528, 572.1375pt x 669.50125pt>
 File: figures/TurtleBot4.png Graphic file (type png)
 <use figures/TurtleBot4.png>
-Package pdftex.def Info: figures/TurtleBot4.png  used on input line 38.
+Package pdftex.def Info: figures/TurtleBot4.png  used on input line 40.
 (pdftex.def)             Requested size: 195.75163pt x 229.06783pt.
-<figures/pi4b.png, id=579, 648.4225pt x 424.58624pt>
+<figures/pi4b.png, id=529, 648.4225pt x 424.58624pt>
 File: figures/pi4b.png Graphic file (type png)
 <use figures/pi4b.png>
-Package pdftex.def Info: figures/pi4b.png  used on input line 41.
+Package pdftex.def Info: figures/pi4b.png  used on input line 43.
 (pdftex.def)             Requested size: 195.75163pt x 128.1802pt.
  [6]
 Underfull \vbox (badness 10000) has occurred while \output is active []
@@ -1397,212 +1400,236 @@ Underfull \vbox (badness 10000) has occurred while \output is active []
 Ch\uhorn \ohorn ng 3.
 [11
 
-] [12] [13] [14]
+]
+<figures/flowChart.png, id=600, 701.38036pt x 214.6419pt>
+File: figures/flowChart.png Graphic file (type png)
+<use figures/flowChart.png>
+Package pdftex.def Info: figures/flowChart.png  used on input line 19.
+(pdftex.def)             Requested size: 455.24411pt x 139.3158pt.
+ [12 <./figures/flowChart.png>]
+<figures/canhGiaoTiep.png, id=612, 972.63374pt x 442.65375pt>
+File: figures/canhGiaoTiep.png Graphic file (type png)
+<use figures/canhGiaoTiep.png>
+Package pdftex.def Info: figures/canhGiaoTiep.png  used on input line 56.
+(pdftex.def)             Requested size: 455.24411pt x 207.18272pt.
+ [13]
+<figures/DPGR_DU_BAO_VUNG_PHU_A.png, id=623, 356.2911pt x 211.7511pt>
+File: figures/DPGR_DU_BAO_VUNG_PHU_A.png Graphic file (type png)
+<use figures/DPGR_DU_BAO_VUNG_PHU_A.png>
+Package pdftex.def Info: figures/DPGR_DU_BAO_VUNG_PHU_A.png  used on input line 83.
+(pdftex.def)             Requested size: 213.96529pt x 127.1647pt.
+<figures/DPGR_DU_BAO_VUNG_PHU_B.png, id=624, 356.2911pt x 211.7511pt>
+File: figures/DPGR_DU_BAO_VUNG_PHU_B.png Graphic file (type png)
+<use figures/DPGR_DU_BAO_VUNG_PHU_B.png>
+Package pdftex.def Info: figures/DPGR_DU_BAO_VUNG_PHU_B.png  used on input line 86.
+(pdftex.def)             Requested size: 213.96529pt x 127.1647pt.
+ [14 <./figures/canhGiaoTiep.png>]
+<figures/DPGR_GO_STATE_MACHINE.png, id=634, 912.7701pt x 350.87085pt>
+File: figures/DPGR_GO_STATE_MACHINE.png Graphic file (type png)
+<use figures/DPGR_GO_STATE_MACHINE.png>
+Package pdftex.def Info: figures/DPGR_GO_STATE_MACHINE.png  used on input line 102.
+(pdftex.def)             Requested size: 455.24411pt x 174.99597pt.
+ [15 <./figures/DPGR_DU_BAO_VUNG_PHU_A.png> <./figures/DPGR_DU_BAO_VUNG_PHU_B.png>] [16 <./figures/DPGR_GO_STATE_MACHINE.png>]
 LaTeX Font Info:    Trying to load font information for TS1+ptm on input line 132.
  (/home/nguyenngocuoc/.TinyTeX/texmf-dist/tex/latex/psnfss/ts1ptm.fd
 File: ts1ptm.fd 2001/06/04 font definitions for TS1/ptm.
-) [15{/home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/enc/dvips/base/8r.enc}]
-LaTeX Font Info:    Font shape `T5/pcr/m/it' in size <13> not available
-(Font)              Font shape `T5/pcr/m/sl' tried instead on input line 139.
- [16] [17] [18]
-Package hyperref Info: bookmark level for unknown algorithm defaults to 0 on input line 173.
- [19]
-<figures/REASSIGN.png, id=714, 595.22375pt x 162.6075pt>
+)
+<figures/cungNhom.png, id=650, 520.94624pt x 239.89626pt>
+File: figures/cungNhom.png Graphic file (type png)
+<use figures/cungNhom.png>
+Package pdftex.def Info: figures/cungNhom.png  used on input line 145.
+(pdftex.def)             Requested size: 364.19667pt x 167.71391pt.
+ [17{/home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/enc/dvips/base/8r.enc}]
+<figures/khacNhom.png, id=656, 648.4225pt x 413.545pt>
+File: figures/khacNhom.png Graphic file (type png)
+<use figures/khacNhom.png>
+Package pdftex.def Info: figures/khacNhom.png  used on input line 156.
+(pdftex.def)             Requested size: 273.14923pt x 174.20514pt.
+<figures/relay.png, id=657, 534.99875pt x 327.2225pt>
+File: figures/relay.png Graphic file (type png)
+<use figures/relay.png>
+Package pdftex.def Info: figures/relay.png  used on input line 163.
+(pdftex.def)             Requested size: 273.14923pt x 167.071pt.
+ [18 <./figures/cungNhom.png> <./figures/khacNhom.png>]
+<figures/DPGR_DEMAND_FLOW.png, id=674, 784.458pt x 278.568pt>
+File: figures/DPGR_DEMAND_FLOW.png Graphic file (type png)
+<use figures/DPGR_DEMAND_FLOW.png>
+Package pdftex.def Info: figures/DPGR_DEMAND_FLOW.png  used on input line 173.
+(pdftex.def)             Requested size: 455.24411pt x 161.66304pt.
+ [19 <./figures/relay.png> <./figures/DPGR_DEMAND_FLOW.png>] [20]
+<figures/DPGR_COVERAGE_FLOW.png, id=689, 784.458pt x 272.9835pt>
+File: figures/DPGR_COVERAGE_FLOW.png Graphic file (type png)
+<use figures/DPGR_COVERAGE_FLOW.png>
+Package pdftex.def Info: figures/DPGR_COVERAGE_FLOW.png  used on input line 196.
+(pdftex.def)             Requested size: 455.24411pt x 158.42218pt.
+ [21 <./figures/DPGR_COVERAGE_FLOW.png>]
+<figures/REASSIGN.png, id=699, 633.0195pt x 251.3025pt>
 File: figures/REASSIGN.png Graphic file (type png)
 <use figures/REASSIGN.png>
-Package pdftex.def Info: figures/REASSIGN.png  used on input line 201.
-(pdftex.def)             Requested size: 309.56265pt x 84.56879pt.
- [20 <./figures/REASSIGN.png>]
-<figures/PROMOTE.png, id=723, 650.43pt x 180.675pt>
+Package pdftex.def Info: figures/REASSIGN.png  used on input line 231.
+(pdftex.def)             Requested size: 409.71692pt x 162.65446pt.
+ [22]
+<figures/PROMOTE.png, id=708, 650.43pt x 180.675pt>
 File: figures/PROMOTE.png Graphic file (type png)
 <use figures/PROMOTE.png>
-Package pdftex.def Info: figures/PROMOTE.png  used on input line 221.
+Package pdftex.def Info: figures/PROMOTE.png  used on input line 245.
 (pdftex.def)             Requested size: 309.56265pt x 85.99243pt.
-<figures/MERGE.png, id=725, 650.43pt x 180.675pt>
+ [23 <./figures/REASSIGN.png> <./figures/PROMOTE.png>]
+<figures/MERGE.png, id=717, 650.43pt x 180.675pt>
 File: figures/MERGE.png Graphic file (type png)
 <use figures/MERGE.png>
-Package pdftex.def Info: figures/MERGE.png  used on input line 235.
+Package pdftex.def Info: figures/MERGE.png  used on input line 263.
 (pdftex.def)             Requested size: 309.56265pt x 85.99243pt.
- [21 <./figures/PROMOTE.png>] [22 <./figures/MERGE.png>]
-LaTeX Font Info:    Calculating math sizes for size <14> on input line 280.
-LaTeX Font Info:    External font `cmex7' loaded for size
-(Font)              <7> on input line 280.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 280.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\in' on input line 280.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `subscript' on input line 280.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 280.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 280.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\in' on input line 280.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `subscript' on input line 280.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 280.
-
-<figures/DPGR_MOVE_TOPOLOGY.png, id=746, 765.48384pt x 222.88068pt>
-File: figures/DPGR_MOVE_TOPOLOGY.png Graphic file (type png)
-<use figures/DPGR_MOVE_TOPOLOGY.png>
-Package pdftex.def Info: figures/DPGR_MOVE_TOPOLOGY.png  used on input line 287.
-(pdftex.def)             Requested size: 391.51021pt x 113.99411pt.
-[23]
-Underfull \hbox (badness 10000) in paragraph at lines 307--307
-[]|\T5/pcr/m/n/10.95 MOVE_REQUEST\T5/ptm/m/n/10.95 /\T5/pcr/m/n/10.95 MOVE_ACCEPT
- []
-
-[24 <./figures/DPGR_MOVE_TOPOLOGY.png>] [25]) (./chapter/04_Evaluation_Methodology_and_Results.tex [26]
+<figures/DPGR_RECOVER.png, id=719, 778.545pt x 242.433pt>
+File: figures/DPGR_RECOVER.png Graphic file (type png)
+<use figures/DPGR_RECOVER.png>
+Package pdftex.def Info: figures/DPGR_RECOVER.png  used on input line 274.
+(pdftex.def)             Requested size: 409.71692pt x 127.58255pt.
+ [24 <./figures/MERGE.png> <./figures/DPGR_RECOVER.png>]) (./chapter/04_Evaluation_Methodology_and_Results.tex [25]
 Ch\uhorn \ohorn ng 4.
-<figures/wfd_throughput_2412.png, id=770, 867.24pt x 505.89pt>
+<figures/wfd_throughput_2412.png, id=732, 867.24pt x 505.89pt>
 File: figures/wfd_throughput_2412.png Graphic file (type png)
 <use figures/wfd_throughput_2412.png>
-Package pdftex.def Info: figures/wfd_throughput_2412.png  used on input line 10.
+Package pdftex.def Info: figures/wfd_throughput_2412.png  used on input line 12.
 (pdftex.def)             Requested size: 396.06015pt x 231.03714pt.
-<figures/wfd_throughput_5200.png, id=771, 867.24pt x 505.89pt>
+<figures/wfd_throughput_5200.png, id=733, 867.24pt x 505.89pt>
 File: figures/wfd_throughput_5200.png Graphic file (type png)
 <use figures/wfd_throughput_5200.png>
-Package pdftex.def Info: figures/wfd_throughput_5200.png  used on input line 17.
+Package pdftex.def Info: figures/wfd_throughput_5200.png  used on input line 19.
 (pdftex.def)             Requested size: 396.06015pt x 231.03714pt.
-[27
 
- <./figures/wfd_throughput_2412.png>]
-Underfull \hbox (badness 7415) in paragraph at lines 40--40
+Underfull \hbox (badness 7415) in paragraph at lines 42--42
 []|\T5/ptm/m/n/10.95 H¼nh th nh li¶n
  []
 
-[28 <./figures/wfd_throughput_5200.png>] [29] [30]
-Underfull \hbox (badness 1565) in paragraph at lines 150--150
+[26
+
+] [27 <./figures/wfd_throughput_2412.png> <./figures/wfd_throughput_5200.png>] [28] [29]
+Underfull \hbox (badness 1565) in paragraph at lines 152--152
 []|\T5/ptm/m/n/10.95 Bªt ^^_çng thíi luçng nhu
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 150--150
+Underfull \hbox (badness 10000) in paragraph at lines 152--152
 []|\T5/ptm/m/n/10.95 Khâa t¡i c§u h¼nh tü
  []
 
-[31] [32] [33] [34]
-<figures/DDR1.png, id=833, 519.9425pt x 372.39125pt>
+[30] [31] [32] [33]
+<figures/DDR1.png, id=798, 519.9425pt x 372.39125pt>
 File: figures/DDR1.png Graphic file (type png)
 <use figures/DDR1.png>
-Package pdftex.def Info: figures/DDR1.png  used on input line 247.
+Package pdftex.def Info: figures/DDR1.png  used on input line 249.
 (pdftex.def)             Requested size: 175.26648pt x 125.52603pt.
-<figures/DDR2.png, id=834, 519.9425pt x 372.39125pt>
+<figures/DDR2.png, id=799, 519.9425pt x 372.39125pt>
 File: figures/DDR2.png Graphic file (type png)
 <use figures/DDR2.png>
-Package pdftex.def Info: figures/DDR2.png  used on input line 251.
+Package pdftex.def Info: figures/DDR2.png  used on input line 253.
 (pdftex.def)             Requested size: 175.26648pt x 125.52603pt.
-<figures/chuThich1.png, id=835, 224.84pt x 121.45375pt>
+<figures/chuThich1.png, id=800, 224.84pt x 121.45375pt>
 File: figures/chuThich1.png Graphic file (type png)
 <use figures/chuThich1.png>
-Package pdftex.def Info: figures/chuThich1.png  used on input line 255.
+Package pdftex.def Info: figures/chuThich1.png  used on input line 257.
 (pdftex.def)             Requested size: 81.9406pt x 44.26259pt.
- [35 <./figures/DDR1.png> <./figures/DDR2.png> <./figures/chuThich1.png>]
-<figures/TDR1.png, id=844, 519.9425pt x 372.39125pt>
+ [34 <./figures/DDR1.png> <./figures/DDR2.png> <./figures/chuThich1.png>]
+<figures/TDR1.png, id=809, 519.9425pt x 372.39125pt>
 File: figures/TDR1.png Graphic file (type png)
 <use figures/TDR1.png>
-Package pdftex.def Info: figures/TDR1.png  used on input line 272.
+Package pdftex.def Info: figures/TDR1.png  used on input line 274.
 (pdftex.def)             Requested size: 175.26648pt x 125.52603pt.
-<figures/TDR2.png, id=845, 519.9425pt x 372.39125pt>
+<figures/TDR2.png, id=810, 519.9425pt x 372.39125pt>
 File: figures/TDR2.png Graphic file (type png)
 <use figures/TDR2.png>
-Package pdftex.def Info: figures/TDR2.png  used on input line 276.
+Package pdftex.def Info: figures/TDR2.png  used on input line 278.
 (pdftex.def)             Requested size: 175.26648pt x 125.52603pt.
 File: figures/chuThich1.png Graphic file (type png)
 <use figures/chuThich1.png>
-Package pdftex.def Info: figures/chuThich1.png  used on input line 280.
+Package pdftex.def Info: figures/chuThich1.png  used on input line 282.
 (pdftex.def)             Requested size: 81.9406pt x 44.26259pt.
- [36]
-<figures/MDL1chung.png, id=853, 519.9425pt x 372.39125pt>
+ [35]
+<figures/MDL1chung.png, id=816, 519.9425pt x 372.39125pt>
 File: figures/MDL1chung.png Graphic file (type png)
 <use figures/MDL1chung.png>
-Package pdftex.def Info: figures/MDL1chung.png  used on input line 296.
+Package pdftex.def Info: figures/MDL1chung.png  used on input line 298.
 (pdftex.def)             Requested size: 175.26648pt x 125.52603pt.
-<figures/MDL2chung.png, id=854, 519.9425pt x 372.39125pt>
+<figures/MDL2chung.png, id=817, 519.9425pt x 372.39125pt>
 File: figures/MDL2chung.png Graphic file (type png)
 <use figures/MDL2chung.png>
-Package pdftex.def Info: figures/MDL2chung.png  used on input line 300.
+Package pdftex.def Info: figures/MDL2chung.png  used on input line 302.
 (pdftex.def)             Requested size: 175.26648pt x 125.52603pt.
-<figures/chuThich2.png, id=855, 224.84pt x 81.30376pt>
+<figures/chuThich2.png, id=818, 224.84pt x 81.30376pt>
 File: figures/chuThich2.png Graphic file (type png)
 <use figures/chuThich2.png>
-Package pdftex.def Info: figures/chuThich2.png  used on input line 304.
+Package pdftex.def Info: figures/chuThich2.png  used on input line 306.
 (pdftex.def)             Requested size: 81.9406pt x 29.63033pt.
-<figures/MDL1ngoaiCum.png, id=856, 519.9425pt x 372.39125pt>
+<figures/MDL1ngoaiCum.png, id=819, 519.9425pt x 372.39125pt>
 File: figures/MDL1ngoaiCum.png Graphic file (type png)
 <use figures/MDL1ngoaiCum.png>
-Package pdftex.def Info: figures/MDL1ngoaiCum.png  used on input line 314.
+Package pdftex.def Info: figures/MDL1ngoaiCum.png  used on input line 316.
 (pdftex.def)             Requested size: 175.26648pt x 125.52603pt.
-<figures/MDL2ngoaiCum.png, id=857, 519.9425pt x 372.39125pt>
+<figures/MDL2ngoaiCum.png, id=820, 519.9425pt x 372.39125pt>
 File: figures/MDL2ngoaiCum.png Graphic file (type png)
 <use figures/MDL2ngoaiCum.png>
-Package pdftex.def Info: figures/MDL2ngoaiCum.png  used on input line 318.
+Package pdftex.def Info: figures/MDL2ngoaiCum.png  used on input line 320.
 (pdftex.def)             Requested size: 175.26648pt x 125.52603pt.
 File: figures/chuThich2.png Graphic file (type png)
 <use figures/chuThich2.png>
-Package pdftex.def Info: figures/chuThich2.png  used on input line 322.
+Package pdftex.def Info: figures/chuThich2.png  used on input line 324.
 (pdftex.def)             Requested size: 81.9406pt x 29.63033pt.
- [37 <./figures/TDR1.png> <./figures/TDR2.png>] [38 <./figures/MDL1chung.png> <./figures/MDL2chung.png> <./figures/chuThich2.png> <./figures/MDL1ngoaiCum.png> <./figures/MDL2ngoaiCum.png>]
-<figures/ARDT1.png, id=875, 519.9425pt x 372.39125pt>
+ [36 <./figures/TDR1.png> <./figures/TDR2.png>] [37 <./figures/MDL1chung.png> <./figures/MDL2chung.png> <./figures/chuThich2.png> <./figures/MDL1ngoaiCum.png> <./figures/MDL2ngoaiCum.png>]
+<figures/ARDT1.png, id=839, 374.3586pt x 268.1217pt>
 File: figures/ARDT1.png Graphic file (type png)
 <use figures/ARDT1.png>
-Package pdftex.def Info: figures/ARDT1.png  used on input line 339.
-(pdftex.def)             Requested size: 175.26648pt x 125.52603pt.
-<figures/ARDT2.png, id=876, 519.9425pt x 372.39125pt>
+Package pdftex.def Info: figures/ARDT1.png  used on input line 341.
+(pdftex.def)             Requested size: 175.26648pt x 125.53036pt.
+<figures/ARDT2.png, id=840, 374.3586pt x 268.1217pt>
 File: figures/ARDT2.png Graphic file (type png)
 <use figures/ARDT2.png>
-Package pdftex.def Info: figures/ARDT2.png  used on input line 343.
-(pdftex.def)             Requested size: 175.26648pt x 125.52603pt.
+Package pdftex.def Info: figures/ARDT2.png  used on input line 345.
+(pdftex.def)             Requested size: 175.26648pt x 125.53036pt.
 File: figures/chuThich2.png Graphic file (type png)
 <use figures/chuThich2.png>
-Package pdftex.def Info: figures/chuThich2.png  used on input line 347.
+Package pdftex.def Info: figures/chuThich2.png  used on input line 349.
 (pdftex.def)             Requested size: 81.9406pt x 29.63033pt.
- [39 <./figures/ARDT1.png> <./figures/ARDT2.png>] [40]
-<figures/gateway.jpg, id=889, 2569.6pt x 1349.04pt>
+ [38 <./figures/ARDT1.png> <./figures/ARDT2.png>] [39]
+<figures/gateway.jpg, id=853, 2569.6pt x 1349.04pt>
 File: figures/gateway.jpg Graphic file (type jpg)
 <use figures/gateway.jpg>
-Package pdftex.def Info: figures/gateway.jpg  used on input line 398.
+Package pdftex.def Info: figures/gateway.jpg  used on input line 400.
 (pdftex.def)             Requested size: 364.19667pt x 191.19037pt.
-<figures/giaoDienWeb.png, id=890, 1927.2pt x 1049.9225pt>
+<figures/giaoDienWeb.png, id=854, 1927.2pt x 1049.9225pt>
 File: figures/giaoDienWeb.png Graphic file (type png)
 <use figures/giaoDienWeb.png>
-Package pdftex.def Info: figures/giaoDienWeb.png  used on input line 407.
+Package pdftex.def Info: figures/giaoDienWeb.png  used on input line 409.
 (pdftex.def)             Requested size: 455.24411pt x 248.01346pt.
-<figures/thucnghiem1.jpg, id=891, 872.25874pt x 872.25874pt>
+<figures/thucnghiem1.jpg, id=855, 872.25874pt x 872.25874pt>
 File: figures/thucnghiem1.jpg Graphic file (type jpg)
 <use figures/thucnghiem1.jpg>
-Package pdftex.def Info: figures/thucnghiem1.jpg  used on input line 416.
+Package pdftex.def Info: figures/thucnghiem1.jpg  used on input line 418.
 (pdftex.def)             Requested size: 318.66948pt x 318.67125pt.
- [41]
-<figures/map_r1_arena_20261127.png, id=900, 505.89pt x 614.295pt>
+ [40] [41 <./figures/gateway.jpg> <./figures/giaoDienWeb.png>]
+<figures/map_r1_arena_20261127.png, id=870, 505.89pt x 614.295pt>
 File: figures/map_r1_arena_20261127.png Graphic file (type png)
 <use figures/map_r1_arena_20261127.png>
-Package pdftex.def Info: figures/map_r1_arena_20261127.png  used on input line 432.
+Package pdftex.def Info: figures/map_r1_arena_20261127.png  used on input line 434.
 (pdftex.def)             Requested size: 336.88313pt x 279.21992pt.
-<figures/khuVucThucNghiem.png, id=902, 1665.22125pt x 848.16875pt>
+<figures/khuVucThucNghiem.png, id=872, 1665.22125pt x 848.16875pt>
 File: figures/khuVucThucNghiem.png Graphic file (type png)
 <use figures/khuVucThucNghiem.png>
-Package pdftex.def Info: figures/khuVucThucNghiem.png  used on input line 439.
+Package pdftex.def Info: figures/khuVucThucNghiem.png  used on input line 441.
 (pdftex.def)             Requested size: 455.24411pt x 231.8688pt.
- [42 <./figures/gateway.jpg> <./figures/giaoDienWeb.png>] [43 <./figures/thucnghiem1.jpg> <./figures/map_r1_arena_20261127.png>] [44 <./figures/khuVucThucNghiem.png>] [45]) (./chapter/05_Conclusion.tex [46]
+ [42 <./figures/thucnghiem1.jpg>] [43 <./figures/khuVucThucNghiem.png> <./figures/map_r1_arena_20261127.png>]
+<figures/thucNghiem.png, id=889, 1830.84pt x 704.6325pt>
+File: figures/thucNghiem.png Graphic file (type png)
+<use figures/thucNghiem.png>
+Package pdftex.def Info: figures/thucNghiem.png  used on input line 490.
+(pdftex.def)             Requested size: 437.0374pt x 168.20135pt.
+ [44] [45 <./figures/thucNghiem.png>]
+<figures/tb4_intragroup_transfer_under20kib.png, id=899, 881.694pt x 390.258pt>
+File: figures/tb4_intragroup_transfer_under20kib.png Graphic file (type png)
+<use figures/tb4_intragroup_transfer_under20kib.png>
+Package pdftex.def Info: figures/tb4_intragroup_transfer_under20kib.png  used on input line 505.
+(pdftex.def)             Requested size: 455.24411pt x 201.5002pt.
+) (./chapter/05_Conclusion.tex [46 <./figures/tb4_intragroup_transfer_under20kib.png>]
 Ch\uhorn \ohorn ng 5.
 [47
 
@@ -1705,21 +1732,21 @@ LaTeX Font Warning: Size substitutions with differences
 (Font)              up to 1.0pt have occurred.
 
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: 9EF5FF98EDD428C5765621187C94CA3F;20289.
+(rerunfilecheck)             Checksum: C2E1BCD17A843956A1F9481203F4C673;15631.
  ) 
 Here is how much of TeX's memory you used:
- 60782 strings out of 468911
- 1531758 string characters out of 5452186
- 2399357 words of memory out of 5000000
- 88904 multiletter control sequences out of 15000+600000
- 706139 words of font info for 150 fonts, out of 8000000 for 9000
+ 60763 strings out of 468911
+ 1533075 string characters out of 5452186
+ 2400139 words of memory out of 5000000
+ 88889 multiletter control sequences out of 15000+600000
+ 702142 words of font info for 137 fonts, out of 8000000 for 9000
  36 hyphenation exceptions out of 8191
  92i,16n,113p,1629b,821s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/euler/eusm10.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/vntex/urwvn/ucrr8v.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/vntex/urwvn/ucrro8v.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/vntex/urwvn/utmb8v.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/vntex/urwvn/utmb8v.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/vntex/urwvn/utmr8v.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/vntex/urwvn/utmri8v.pfb>
-Output written on build/main.pdf (64 pages, 5916501 bytes).
+</home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/euler/eusm10.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/latxfont/lasy10.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/vntex/urwvn/ucrb8v.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/vntex/urwvn/ucrr8v.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/vntex/urwvn/utmb8v.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/vntex/urwvn/utmb8v.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/vntex/urwvn/utmr8v.pfb></home/nguyenngocuoc/.TinyTeX/texmf-dist/fonts/type1/vntex/urwvn/utmri8v.pfb>
+Output written on build/main.pdf (64 pages, 6838515 bytes).
 PDF statistics:
- 1147 PDF objects out of 1200 (max. 8388607)
- 956 compressed objects within 10 object streams
- 222 named destinations out of 1000 (max. 500000)
- 762 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 1125 PDF objects out of 1200 (max. 8388607)
+ 908 compressed objects within 10 object streams
+ 218 named destinations out of 1000 (max. 500000)
+ 702 words of extra memory for PDF output out of 10000 (max. 10000000)
 

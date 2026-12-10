@@ -1,10 +1,12 @@
 \chapter{Mở đầu}\label{ch:intro}
+Chương này giới thiệu bối cảnh truyền thông trong hệ thống đa robot và vấn đề duy trì liên lạc khi cấu trúc nhóm thay đổi. Từ đó, chương xác định bài toán, phạm vi, đóng góp và cách tiếp cận của khóa luận.
+
 \section{Bối cảnh và động cơ nghiên cứu}
 Trong một hệ thống đa robot, truyền thông là thành phần hỗ trợ phối hợp nhiệm vụ, chia sẻ quan sát và trao đổi trạng thái. Một robot có thể cần gửi ảnh, video, map, ... đến robot đang xử lý nhiệm vụ liên quan, trong khi cả hai tiếp tục di chuyển. Đối tác truyền thông có thể không phải là robot gần nhất; mức độ ưu tiên của liên lạc cũng thay đổi theo nhiệm vụ. Vì vậy, một cấu trúc mạng phù hợp lúc khởi tạo có thể trở nên bất lợi sau một khoảng thời gian vận hành.
 
 Giải pháp sử dụng điểm truy cập cố định đơn giản hóa quản lý kết nối nhưng phụ thuộc hạ tầng, không phù hợp sử dụng ở những môi trường đặc biệt. Wi-Fi Direct cung cấp một lựa chọn tổ chức nhóm tại chỗ, gồm chủ nhóm (Group Owner, GO) và các thành viên (Client). Tuy nhiên, mô hình nhóm đặt ra hai vấn đề liên quan: lựa chọn robot làm GO và duy trì tính phù hợp của tập thành viên. Khi một thành viên cần liên lạc với robot thuộc nhóm khác, cần kiểm tra mức an toàn trước khi quyết định chuyển cụm truyền dữ liệu để đảm bảo robot không bị mất kết nối với hệ thống mạng.
 
-Đề tài xét nhu cầu cụ thể: nguồn và đích cần cùng một nhóm để truyền dữ liệu ứng dụng. Nếu cả hai là Client cùng nhóm, dữ liệu đi qua GO. Trong mô hình của khóa luận, không có cạnh dữ liệu Client--Client hoặc đường dữ liệu trực tiếp giữa hai nhóm. Khi hai robot khác nhóm, các GO trao đổi metadata điều khiển qua Service Discovery (SD) để quyết định có cần tái cấu hình hay không.
+Đề tài xét nhu cầu cụ thể: nguồn và đích cần cùng một nhóm để truyền dữ liệu ứng dụng. Nếu cả hai là Client cùng nhóm, dữ liệu đi qua GO. Trong mô hình của khóa luận, không có cạnh dữ liệu Client--Client hoặc đường dữ liệu trực tiếp giữa hai nhóm. Khi hai robot khác nhóm, các GO trao đổi thông tin điều khiển qua Service Discovery (SD) để quyết định có cần tái cấu hình hay không.
 
 \section{Phát biểu vấn đề}
 Xét robot $R$ thuộc nhóm của $A$, có nhu cầu gửi dữ liệu cho $X$ thuộc nhóm của $B$. Nếu nguồn và đích đều không thể chuyển nhóm thuận lợi, một Client thứ ba của $A$ có thể nhận bản dữ liệu, chuyển sang $B$ và giao cho $X$. Một quyết định chuyển robot sang $B$ phải trả lời các câu hỏi: $X$ hiện còn thuộc $B$ hay không; $B$ có chấp nhận thêm thành viên hay không; chuyển động dự báo có cho phép $R$ ở trong vùng phục vụ đủ lâu hay không; và khi việc gia nhập thất bại, robot sẽ xử lý thế nào.
@@ -12,7 +14,7 @@ Xét robot $R$ thuộc nhóm của $A$, có nhu cầu gửi dữ liệu cho $X$ 
 Nếu vai trò GO cố định, mạng còn có thể gặp cấu trúc không phù hợp: nhiều GO tập trung ở một khu vực trong khi các thành viên di chuyển xa, hoặc một GO mới được tạo ra nhưng không có thành viên hưởng lợi. Do đó, tái cấu hình cần bao gồm thay đổi thành viên lẫn thay đổi vai trò, đồng thời kiểm soát chi phí tạo/hủy nhóm và nguy cơ mất kết nối.
 
 \section{Phạm vi, giả thiết và đóng góp}
-Mỗi robot sử dụng một radio cho mạng nghiên cứu và chỉ có một tư cách thành viên nhóm tại một thời điểm. Không giả định Client kết nối đồng thời với hai GO để làm cầu nối IP. Nhu cầu và mục tiêu chuyển động được sinh cục bộ; thông tin từ robot khác chỉ được sử dụng sau khi nhận bản tin hợp lệ. Mạng không có bộ điều khiển trung tâm quyết định hành vi.
+Mỗi robot sử dụng một bộ thu phát vô tuyến cho mạng nghiên cứu và chỉ có một tư cách thành viên nhóm tại một thời điểm. Không giả định Client kết nối đồng thời với hai GO để làm cầu nối IP. Nhu cầu và mục tiêu chuyển động được sinh cục bộ; thông tin từ robot khác chỉ được sử dụng sau khi nhận bản tin hợp lệ. Mạng không có bộ điều khiển trung tâm quyết định hành vi.
 
 Đóng góp thiết kế của khóa luận gồm mô hình tách mặt phẳng điều khiển khỏi điều kiện phục vụ nhu cầu; chính sách xét tuần tự chuyển nguồn, chuyển đích và Client mang tin với quyền giữ dữ liệu có kiểm chứng; chính sách chọn hành vi theo thông tin có thời hạn; giao dịch chuyển nhóm có kiểm tra trước và sau khi tách; và phương pháp kiểm chứng từ mô hình ns-3 đến phần cứng.
 
